@@ -1,0 +1,1837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+--md-primary:#4758a9;--md-on-primary:#fff;--md-primary-container:#dce1ff;
+--md-secondary:#5c5d72;--md-on-secondary:#fff;--md-secondary-container:#e1e0f9;
+--md-tertiary:#7a5268;--md-tertiary-container:#ffd8e8;
+--md-error:#ba1a1a;--md-on-error:#fff;--md-error-container:#ffdad6;
+--md-surface:#fefbff;--md-surface-cl:#f8f2fc;
+--md-surface-c:#f2edf7;--md-surface-ch:#ece6f0;
+--md-on-surface:#1d1b20;--md-on-surface-var:#49454f;
+--md-outline:#79747e;--md-outline-var:#c9c5d0;
+--md-inverse-surface:#322f35;--md-inverse-on-surface:#f5eff7;
+--md-shadow:0 1px 3px 1px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);
+--md-shadow-2:0 2px 6px 2px rgba(0,0,0,.15),0 1px 2px rgba(0,0,0,.3);
+--md-shadow-3:0 4px 8px 3px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.3);
+--sidebar-w:280px;
+--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:28px;
+--return-green:#1b6e3a;--return-green-bg:#c8e6c9;--return-red:#b71c1c;--return-red-bg:#ffcdd2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter','Google Sans',sans-serif;background:var(--md-surface-c);color:var(--md-on-surface);-webkit-font-smoothing:antialiased}
+.layout{min-height:100vh;display:flex}
+.sidebar{width:var(--sidebar-w);background:var(--md-surface);border-right:1px solid var(--md-outline-var);position:fixed;inset:0 auto 0 0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.brand{padding:28px 24px 20px;border-bottom:1px solid var(--md-outline-var)}
+.brand h2{font-size:22px;font-weight:700;color:var(--md-primary);letter-spacing:-.3px}
+.brand small{color:var(--md-on-surface-var);font-size:12px;line-height:1.7;display:block;margin-top:6px}
+.nav{flex:1;padding:12px}
+.nav button{width:100%;border:0;background:none;color:var(--md-on-surface-var);padding:12px 20px;text-align:left;cursor:pointer;font-size:14px;font-family:inherit;font-weight:500;border-radius:var(--radius-xl);transition:all .2s cubic-bezier(.2,0,0,1);display:flex;align-items:center;gap:14px;margin-bottom:2px;position:relative;overflow:hidden}
+.nav button i{width:20px;text-align:center;font-size:16px;color:var(--md-on-surface-var)}
+.nav button:hover{background:var(--md-surface-ch);color:var(--md-on-surface)}
+.nav button.active{background:var(--md-secondary-container);color:var(--md-secondary);font-weight:600}
+.nav .nav-sep{height:1px;background:var(--md-outline-var);margin:8px 20px}
+main{margin-left:var(--sidebar-w);width:calc(100% - var(--sidebar-w));padding:24px 32px 48px;min-height:100vh}
+.page-header{background:var(--md-primary-container);padding:24px 28px;border-radius:var(--radius-lg);margin-bottom:24px}
+.page-header h1{font-size:24px;font-weight:700;color:var(--md-primary)}
+.page-header small{color:var(--md-on-surface-var);font-size:13px}
+.tab{display:none;animation:fadeUp .25s cubic-bezier(.2,0,0,1)}.tab.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.card{background:var(--md-surface);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--md-shadow);transition:box-shadow .2s,transform .2s;border:1px solid var(--md-outline-var)}
+.card:hover{box-shadow:var(--md-shadow-2);transform:translateY(-2px)}
+.card h3{font-size:12px;color:var(--md-on-surface-var);font-weight:500;letter-spacing:.4px;margin-bottom:10px;text-transform:uppercase}
+.card .value{font-size:28px;font-weight:700;color:var(--md-primary)}
+.box{background:var(--md-surface);border-radius:var(--radius-lg);box-shadow:var(--md-shadow);padding:24px;margin-bottom:20px;border:1px solid var(--md-outline-var)}
+.box h3{font-size:18px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:10px;color:var(--md-on-surface)}
+.box h3 i{color:var(--md-primary);font-size:20px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.group{position:relative}
+.group label{display:block;font-size:12px;font-weight:500;color:var(--md-on-surface-var);margin-bottom:6px;padding-left:16px}
+.group input,.group select,.search{width:100%;padding:16px;border:none;border-bottom:2px solid var(--md-outline-var);border-radius:var(--radius-sm) var(--radius-sm) 0 0;background:var(--md-surface-ch);font-family:inherit;font-size:14px;color:var(--md-on-surface);transition:border-color .2s,background .2s;outline:none}
+.group input:focus,.group select:focus,.search:focus{border-bottom:2px solid var(--md-primary);background:var(--md-primary-container)}
+.search{padding:14px 16px 14px 44px;border-radius:var(--radius-xl);border:1px solid var(--md-outline-var);background:var(--md-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='%2379747e' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397,1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242.156a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'/%3E%3C/svg%3E") 14px center no-repeat}
+.search:focus{border-color:var(--md-primary);box-shadow:0 0 0 1px var(--md-primary)}
+.btn{border:none;border-radius:var(--radius-xl);padding:10px 24px;cursor:pointer;font-weight:500;font-size:14px;font-family:inherit;transition:all .2s cubic-bezier(.2,0,0,1);display:inline-flex;align-items:center;gap:8px;letter-spacing:.1px;position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .2s}
+.btn:hover::after{opacity:.08}
+.btn:active{transform:scale(.97)}
+.btn-filled{background:var(--md-primary);color:var(--md-on-primary);box-shadow:var(--md-shadow)}
+.btn-tonal{background:var(--md-secondary-container);color:var(--md-secondary)}
+.btn-error{background:var(--md-error);color:var(--md-on-error);box-shadow:var(--md-shadow)}
+.btn-outlined{background:transparent;color:var(--md-primary);border:1px solid var(--md-outline)}
+.btn-text{background:transparent;color:var(--md-primary);padding:10px 16px;border-radius:var(--radius-xl)}
+.btn-return-in{background:var(--return-green);color:#fff;box-shadow:var(--md-shadow)}
+.btn-return-out{background:var(--return-red);color:#fff;box-shadow:var(--md-shadow)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.filter-group{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{border:1px solid var(--md-outline-var);background:transparent;color:var(--md-on-surface-var);border-radius:var(--radius-xl);padding:8px 20px;cursor:pointer;font-weight:500;font-size:13px;font-family:inherit;transition:all .2s}
+.filter-btn:hover{background:var(--md-surface-ch);color:var(--md-on-surface)}
+.filter-btn.active{background:var(--md-primary);color:var(--md-on-primary);border-color:var(--md-primary)}
+.icon-btn{border:none;background:none;cursor:pointer;width:36px;height:36px;border-radius:var(--radius-md);display:inline-flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s;position:relative}
+.icon-btn::after{content:'';position:absolute;inset:0;background:currentColor;opacity:0;border-radius:inherit;transition:opacity .15s}
+.icon-btn:hover::after{opacity:.12}
+.icon-btn:active{transform:scale(.9)}
+.ib-view{color:var(--md-primary)}.ib-edit{color:#7a5900}.ib-del{color:var(--md-error)}.ib-wa{color:#0b6e3a}.ib-print{color:var(--md-tertiary)}.ib-credit{color:var(--md-secondary)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 14px;border-bottom:1px solid var(--md-outline-var);font-size:13px;text-align:left;vertical-align:middle}
+th{background:var(--md-surface-cl);color:var(--md-on-surface-var);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--md-surface-cl)}
+.actions-cell{white-space:nowrap;text-align:right}
+.badge{padding:5px 12px;border-radius:var(--radius-sm);font-size:11px;font-weight:500;display:inline-block}
+.badge-ok{background:#c8e6c9;color:#1b5e20}.badge-low{background:var(--md-error-container);color:#93000a}.badge-oos{background:var(--md-error-container);color:#93000a}
+.badge-cash{background:var(--md-primary-container);color:var(--md-primary)}.badge-credit{background:#fff3e0;color:#e65100}
+.badge-paid{background:#c8e6c9;color:#1b5e20}.badge-unpaid{background:var(--md-error-container);color:#93000a}.badge-partial{background:#fff3e0;color:#e65100}
+.badge-return-in{background:var(--return-green-bg);color:var(--return-green)}.badge-return-out{background:var(--return-red-bg);color:var(--return-red)}
+.autocomplete{position:relative}
+.suggestions{display:none;position:absolute;left:0;right:0;top:100%;background:var(--md-surface);border:1px solid var(--md-outline-var);border-radius:0 0 var(--radius-md) var(--radius-md);z-index:20;max-height:260px;overflow:auto;box-shadow:var(--md-shadow-3)}
+.suggestions div{padding:12px 18px;cursor:pointer;font-size:13px;transition:background .1s}
+.suggestions div:hover{background:var(--md-surface-ch)}
+.suggestions div b{color:var(--md-primary);font-weight:600}
+.total{text-align:right;line-height:2.2;font-size:15px;padding:16px 0;color:var(--md-on-surface-var)}
+.total b{font-size:20px;color:var(--md-on-surface)}
+.note{padding:16px 20px;background:var(--md-primary-container);border-radius:var(--radius-md);margin-bottom:20px;font-size:14px;color:var(--md-primary);display:flex;align-items:flex-start;gap:10px;line-height:1.6}
+.note i{margin-top:3px;flex-shrink:0}
+.note-green{background:var(--return-green-bg);color:var(--return-green)}
+.note-red{background:var(--return-red-bg);color:var(--return-red)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;align-items:center;justify-content:center;padding:24px;animation:fadeIn .2s}
+.modal-overlay.show{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--md-surface);border-radius:var(--radius-xl);box-shadow:var(--md-shadow-3);width:100%;max-width:560px;max-height:85vh;overflow-y:auto;animation:modalUp .3s cubic-bezier(.2,0,0,1)}
+@keyframes modalUp{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-head{padding:24px 24px 16px}
+.modal-head h2{font-size:22px;font-weight:600;display:flex;align-items:center;gap:10px}
+.modal-head h2 i{color:var(--md-primary)}
+.modal-body{padding:0 24px 16px}
+.modal-foot{padding:16px 24px 24px;display:flex;gap:12px;justify-content:flex-end}
+.view-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.view-item{padding:14px 18px;background:var(--md-surface-cl);border-radius:var(--radius-md)}
+.view-item .vl{font-size:11px;color:var(--md-on-surface-var);font-weight:500;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.view-item .vv{font-size:15px;font-weight:600}
+.view-items-table{width:100%;margin-top:16px}
+.view-items-table th{background:var(--md-surface-ch);font-size:11px;padding:10px 14px}
+.view-items-table td{padding:10px 14px;font-size:13px}
+.toast-container{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column-reverse;gap:8px;align-items:center}
+.toast{padding:14px 24px;border-radius:var(--radius-sm);color:var(--md-inverse-on-surface);font-size:14px;font-weight:500;box-shadow:var(--md-shadow-3);animation:toastUp .3s cubic-bezier(.2,0,0,1),toastDown .3s ease 2.7s forwards;display:flex;align-items:center;gap:12px;min-width:280px;max-width:480px}
+.toast-success{background:var(--md-inverse-surface)}.toast-error{background:#93000a;color:#fff}.toast-info{background:var(--md-inverse-surface)}
+@keyframes toastUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastDown{to{opacity:0;transform:translateY(20px)}}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--md-outline-var);border-radius:6px}
+.bulk-table input,.bulk-table select{width:100%;padding:12px 14px;border:none;border-bottom:2px solid var(--md-outline-var);border-radius:var(--radius-sm) var(--radius-sm) 0 0;background:var(--md-surface-ch);font-family:'Inter',sans-serif;font-size:13px;color:var(--md-on-surface);transition:border-color .2s,background .2s;outline:none;min-width:0}
+.bulk-table input:focus,.bulk-table select:focus{border-bottom:2px solid var(--md-primary);background:var(--md-primary-container)}
+.bulk-table input::placeholder{color:var(--md-outline)}
+.bulk-table td{padding:6px 8px;vertical-align:middle}
+.bulk-table .bn{min-width:140px}.bulk-table .bi1,.bulk-table .bi2{min-width:110px}.bulk-table .bq{min-width:60px;max-width:80px}.bulk-table .bco,.bulk-table .br{min-width:80px;max-width:110px}
+.shortcut-hint{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--md-on-surface-var);margin-left:12px}
+.shortcut-hint kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;background:var(--md-surface-ch);border:1px solid var(--md-outline-var);border-radius:6px;font-size:11px;font-weight:600;color:var(--md-on-surface);box-shadow:0 1px 0 var(--md-outline-var)}
+.return-type-label{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--radius-xl);font-size:12px;font-weight:600}
+.return-type-in{background:var(--return-green-bg);color:var(--return-green)}.return-type-out{background:var(--return-red-bg);color:var(--return-red)}
+
+.inline-edit{background:var(--md-primary-container);animation:fadeUp .2s}
+.inline-edit input,.inline-edit select{width:100%;padding:8px 10px;border:2px solid var(--md-primary);border-radius:var(--radius-sm);background:#fff;font-family:inherit;font-size:13px;color:var(--md-on-surface);outline:none;transition:border-color .2s}
+.inline-edit input:focus,.inline-edit select:focus{border-color:var(--md-primary);box-shadow:0 0 0 3px rgba(71,88,169,.15)}
+.inline-actions{display:flex;gap:6px;justify-content:flex-end;padding:8px 0}
+.inline-actions .btn{padding:6px 16px;font-size:12px}
+
+.item-cell{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:default;position:relative}
+.item-cell:hover{white-space:normal;word-break:break-word}
+
+tr.row-editing{background:var(--md-primary-container)!important}
+tr.row-editing td{border-bottom:2px solid var(--md-primary)}
+
+.theme-card{cursor:pointer;border:2px solid var(--md-outline-var);border-radius:var(--radius-md);padding:12px;text-align:center;transition:all .2s}
+.theme-card:hover{border-color:var(--md-primary);transform:translateY(-2px)}
+.theme-card.active{border-color:var(--md-primary);background:var(--md-primary-container);color:var(--md-primary)}
+.theme-preview{height:40px;border-radius:6px;margin-bottom:8px;border:1px solid rgba(0,0,0,0.1)}
+
+.seller-box{grid-column:1/-1;border:1px dashed var(--md-outline);padding:16px;border-radius:var(--radius-md);margin-top:10px;background:var(--md-surface-cl);animation:fadeUp .2s}
+.seller-box h4{margin-bottom:12px;color:var(--md-primary);font-size:14px;display:flex;align-items:center;gap:8px}
+
+.login-overlay{display:none !important;position:fixed;inset:0;background:var(--md-surface-c);z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+.login-box{background:var(--md-surface);padding:32px;border-radius:var(--radius-xl);box-shadow:var(--md-shadow-3);width:100%;max-width:400px;animation:modalUp .4s cubic-bezier(.2,0,0,1)}
+.login-box h2{text-align:center;color:var(--md-primary);margin-bottom:8px;font-size:24px}
+.login-box p{text-align:center;color:var(--md-on-surface-var);margin-bottom:24px;font-size:14px}
+.login-box .group{margin-bottom:16px}
+
+.logo-img{max-height:40px;max-width:40px;border-radius:8px;object-fit:contain}
+
+.sub-cat-input{margin-top:8px; border:1px solid var(--md-primary) !important; border-radius:4px !important; padding:10px !important; width:100% !important; box-sizing:border-box; background:#fff !important;}
+
+@media(max-width:900px){.sidebar{width:240px;--sidebar-w:240px}main{padding:16px 20px}.cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.card .value{font-size:24px}.row{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.sidebar{position:fixed;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,0,0,1);width:280px;--sidebar-w:280px}.sidebar.open{transform:translateX(0)}.mobile-toggle{display:flex!important}main{margin-left:0;width:100%;padding:12px 12px 32px}.page-header{padding:20px}.row{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr;gap:10px}.card{padding:18px}.card .value{font-size:20px}.search{width:100%}th,td{padding:10px 8px;font-size:12px}.icon-btn{width:32px;height:32px;font-size:14px}.modal{max-width:100%;border-radius:var(--radius-lg) var(--radius-lg) 0 0;max-height:90vh;align-self:flex-end}.modal-overlay{align-items:flex-end;padding:0}.view-grid{grid-template-columns:1fr}.btn{padding:10px 18px;font-size:13px}.item-cell{max-width:120px}}
+.mobile-toggle{display:none;position:fixed;bottom:24px;right:24px;z-index:200;border:none;background:var(--md-primary-container);color:var(--md-primary);width:56px;height:56px;border-radius:16px;cursor:pointer;font-size:20px;align-items:center;justify-content:center;box-shadow:var(--md-shadow-3);transition:all .2s}
+.mobile-toggle:hover{transform:scale(1.05)}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:99;animation:fadeIn .2s}
+.sidebar-overlay.show{display:block}
+@media(min-width:1200px){main{padding:32px 40px 56px}.cards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.card{padding:28px}.card .value{font-size:32px}.page-header{padding:28px 32px}.page-header h1{font-size:28px}.row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}.box{padding:28px}}
+</style>
+</head>
+<body>
+
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+        <div id="loginView" style="display:none">
+            <h2><i class="fas fa-lock"></i> Login</h2>
+            <p>Please login to access the system</p>
+            <div class="group"><label>Username</label><input id="loginUser" placeholder="Enter username"></div>
+            <div class="group"><label>Password</label><input id="loginPass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+            <button class="btn btn-filled" style="width:100%;justify-content:center;margin-top:8px" onclick="doLogin()"><i class="fas fa-right-to-bracket"></i> Login</button>
+            <p style="text-align:center;margin-top:16px;cursor:pointer;color:var(--md-primary);font-size:13px" onclick="showRecovery()">Forgot Password?</p>
+        </div>
+        
+        <div id="setupView" style="display:none">
+            <h2><i class="fas fa-user-shield"></i> Setup Security</h2>
+            <p>Set your login details for first time</p>
+            <div class="group"><label>Username</label><input id="setupUser" placeholder="Choose username"></div>
+            <div class="group"><label>Password</label><input id="setupPass" type="password" placeholder="Choose password"></div>
+            <div class="group"><label>Security Question</label><input id="setupQ" placeholder="e.g. What is my pet's name?"></div>
+            <div class="group"><label>Security Answer</label><input id="setupA" placeholder="Answer"></div>
+            <button class="btn btn-filled" style="width:100%;justify-content:center;margin-top:8px" onclick="saveSetup()"><i class="fas fa-check"></i> Save & Login</button>
+        </div>
+
+        <div id="recoveryView" style="display:none">
+            <h2><i class="fas fa-key"></i> Recover Password</h2>
+            <p>Answer your security question</p>
+            <div class="group"><label>Username</label><input id="recUser" placeholder="Enter username"></div>
+            <div class="group" id="recQBox" style="display:none"><label>Security Question</label><input id="recQ" readonly style="background:#eee"></div>
+            <div class="group" id="recAnsBox" style="display:none"><label>Answer</label><input id="recAns" placeholder="Enter answer"></div>
+            <div id="recNewPassBox" style="display:none">
+                <div class="group"><label>New Password</label><input id="recNewPass" type="password" placeholder="Enter new password"></div>
+            </div>
+            <button class="btn btn-filled" style="width:100%;justify-content:center;margin-top:8px" id="recBtn" onclick="checkRecUser()"><i class="fas fa-arrow-right"></i> Next</button>
+            <p style="text-align:center;margin-top:16px;cursor:pointer;color:var(--md-on-surface-var);font-size:13px" onclick="showLogin()">Back to Login</p>
+        </div>
+    </div>
+</div>
+
+<button class="mobile-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="brand">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+    <img id="brandLogo" src="" class="logo-img" style="display:none;">
+    <h2 id="brandTitle"><i class="fas fa-store" style="margin-right:6px;font-size:20px"></i> Shop Manager</h2>
+</div>
+<small id="brandInfo">Loading...</small>
+</div>
+<div class="nav">
+<button class="active" onclick="openTab('dashboard',this)"><i class="fas fa-chart-pie"></i>Dashboard</button>
+<button onclick="openTab('billing',this)"><i class="fas fa-receipt"></i>Billing & Receipts</button>
+<button onclick="openTab('addstock',this)"><i class="fas fa-plus-circle"></i>Add Stock</button>
+<button onclick="openTab('stock',this)"><i class="fas fa-boxes-stacked"></i>Current Stock</button>
+<button onclick="openTab('purchases',this)"><i class="fas fa-truck"></i>Suppliers & Purchases</button>
+<div class="nav-sep"></div>
+<button onclick="openTab('customerReturn',this)"><i class="fas fa-rotate-left" style="color:var(--return-green)"></i>Customer Return</button>
+<button onclick="openTab('supplierReturn',this)"><i class="fas fa-truck-ramp-box" style="color:var(--return-red)"></i>Supplier Return</button>
+<button onclick="openTab('returnHistory',this)"><i class="fas fa-clock-rotate-left"></i>Return History</button>
+<div class="nav-sep"></div>
+<button onclick="openTab('khata',this)"><i class="fas fa-book"></i>Customer Khata</button>
+<button onclick="openTab('supplierKhata',this)"><i class="fas fa-truck-ramp-box"></i>Supplier Khata</button>
+<button onclick="openTab('expenses',this)"><i class="fas fa-wallet"></i>Expenses</button>
+<button onclick="openTab('reports',this)"><i class="fas fa-chart-line"></i>Reports</button>
+<div class="nav-sep"></div>
+<button onclick="openTab('settings',this)"><i class="fas fa-gear"></i>Settings</button>
+<button onclick="openTab('backup',this)"><i class="fas fa-cloud-arrow-down"></i>Backup / Restore</button>
+<button onclick="doLogout()" style="display:none;color:var(--md-error)"><i class="fas fa-right-from-bracket"></i>Logout</button>
+</div>
+</aside>
+
+<main>
+<div class="page-header">
+<h1 id="pageTitle">Dashboard</h1>
+<small id="today"></small>
+</div>
+
+<section id="dashboard" class="tab active">
+<div class="cards">
+<div class="card"><h3>Today Sales</h3><div class="value" id="dSales">Rs. 0</div></div>
+<div class="card"><h3>Today Profit</h3><div class="value" id="dProfit">Rs. 0</div></div>
+<div class="card"><h3>Stock Units</h3><div class="value" id="dUnits">0</div></div>
+<div class="card"><h3>Low Stock</h3><div class="value" id="dLow">0</div></div>
+<div class="card"><h3>Customer Due</h3><div class="value" id="dCredit" style="color:var(--md-error)">Rs. 0</div></div>
+<div class="card"><h3>Supplier Due</h3><div class="value" id="dSuppCredit" style="color:var(--return-red)">Rs. 0</div></div>
+<div class="card"><h3>Stock Value</h3><div class="value" id="dStockValue">Rs. 0</div></div>
+</div>
+
+<div class="box">
+<h3><i class="fas fa-chart-column"></i> Rozana Ki Sale (Last 7 Days)</h3>
+<div style="position:relative; height:300px; width:100%;">
+<canvas id="salesChart"></canvas>
+</div>
+</div>
+
+<div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+    <h3>Quick Stock</h3> 
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-outlined btn-sm" id="toggleQuickCostBtn" onclick="toggleQuickCost()"><i class="fas fa-eye"></i> Show Cost</button>
+        <input class="search" id="quickSearch" oninput="renderQuickStock()" placeholder="Search items..." style="width:240px">
+    </div>
+</div>
+<div id="quickStock"></div>
+</div>
+</section>
+
+<section id="billing" class="tab">
+<div class="box">
+<h3><i class="fas fa-receipt"></i> New Bill</h3>
+<div class="row">
+<div class="group"><label>Customer Name</label><input id="bCustomer" placeholder="Walk-in Customer"></div>
+<div class="group"><label>Phone</label><input id="bPhone" placeholder="03XXXXXXXXX"></div>
+<div class="group"><label>Payment</label><select id="bPayment"><option value="cash">Cash</option><option value="credit">Credit (Udhaar)</option></select></div>
+</div>
+<div class="row">
+<div class="group"><label>Category</label><select id="bCat" onchange="showItemSuggestions()"><option value="new">New Mobile</option><option value="used">Used Mobile</option><option value="accessory">Accessories</option></select></div>
+<div class="group autocomplete"><label>Item / Model</label><input id="bItem" oninput="showItemSuggestions()" onfocus="showItemSuggestions()" autocomplete="off" placeholder="Type to search..."><div id="suggestions" class="suggestions"></div></div>
+<div class="group"><label>Quantity</label><input id="bQty" type="number" min="1" value="1" onkeydown="if(event.key==='Enter')addToCart()"></div>
+<div class="group"><label>Unit Price</label><input id="bPrice" type="number" min="0" onkeydown="if(event.key==='Enter')addToCart()"></div>
+</div>
+<div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn-filled" onclick="addToCart()"><i class="fas fa-cart-plus"></i> Add to Bill</button>
+<button class="btn btn-outlined" onclick="clearCart()"><i class="fas fa-eraser"></i> Clear</button>
+</div>
+<div style="overflow-x:auto">
+<table><thead><tr><th>Category</th><th>Item</th><th>IMEI</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead><tbody id="cart"></tbody></table>
+</div>
+<div class="row" style="max-width:240px;margin-top:16px"><div class="group"><label>Discount</label><input id="bDiscount" type="number" min="0" value="0" oninput="renderCart()"></div></div>
+<div class="total">Subtotal: <span id="billSub">Rs. 0</span><br>Discount: <span id="billDisc">Rs. 0</span><br><b>Grand Total: <span id="billGrand">Rs. 0</span></b></div>
+<button class="btn btn-filled" onclick="saveBill()" style="margin-top:8px"><i class="fas fa-check"></i> Save Bill & Print</button>
+</div>
+<div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px"><h3>Sales History</h3><input class="search" id="salesSearch" oninput="renderSales()" placeholder="Search..." style="width:280px"></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Bill</th><th>Customer</th><th>Total</th><th>Payment</th><th style="text-align:right">Actions</th></tr></thead><tbody id="salesTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="addstock" class="tab">
+<div class="note"><i class="fas fa-info-circle"></i><span><b>Note:</b> Mobile phones require IMEI. Accessories can be added in bulk without IMEI. For Used Mobiles, Seller ID is mandatory.</span></div>
+<div class="box">
+<h3><i class="fas fa-plus-circle"></i> Add Single Stock <span class="shortcut-hint"><kbd>F2</kbd> Bulk Row</span></h3>
+<div class="row">
+<div class="group"><label>Category</label><select id="iCat" onchange="stockCategoryChanged()"><option value="new">New Mobile</option><option value="used">Used Mobile</option><option value="accessory">Accessories</option></select></div>
+
+<div class="group" id="accSubCatBox" style="display:none">
+    <label>Sub-Category</label>
+    <select id="iSubCat" onchange="toggleSingleOtherCat()"></select>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+      <input id="iOtherSubCat" type="text" class="sub-cat-input" style="display:none;flex:1;margin-top:0" placeholder="Type new category name" onkeydown="if(event.key===\"Enter\"){event.preventDefault();saveNewSubCategory(\"single\");}">
+      <button id="saveSingleSubCatBtn" type="button" class="btn btn-tonal" style="display:none;white-space:nowrap" onclick="saveNewSubCategory('single')">Save Category</button>
+      <button type="button" class="btn btn-outlined" style="white-space:nowrap" onclick="manageSubCategories()"><i class="fas fa-gear"></i> Manage Categories</button>
+    </div>
+</div>
+
+<div class="group autocomplete">
+    <label>Item / Model</label>
+    <input id="iName" oninput="showStockNameSuggestions()" onfocus="showStockNameSuggestions()" autocomplete="off" placeholder="Type to search or add new...">
+    <div id="stockNameSuggestions" class="suggestions"></div>
+</div>
+<div class="group"><label>IMEI 1</label><input id="iImei"></div>
+<div class="group"><label>IMEI 2</label><input id="iImei2"></div>
+<div class="group"><label>Quantity</label><input id="iQty" type="number" min="1" value="1"></div>
+<div class="group"><label>Cost Price</label><input id="iCost" type="number" min="0"></div>
+<div class="group"><label>Selling Price</label><input id="iRetail" type="number" min="0"></div>
+<div class="group"><label>Warranty</label><input id="iWarranty" placeholder="e.g. 1 Month"></div>
+
+<div class="seller-box" id="sellerBox" style="display:none">
+<h4><i class="fas fa-user-shield"></i> Seller Information (Shanakhti)</h4>
+<div class="row" style="margin-bottom:0">
+<div class="group"><label>Seller Name</label><input id="iSellerName" placeholder="Jis se mobile liya"></div>
+<div class="group"><label>Seller Phone</label><input id="iSellerPhone" placeholder="03XXXXXXXXX"></div>
+<div class="group"><label>Seller CNIC</label><input id="iSellerCnic" placeholder="XXXXX-XXXXXXX-X"></div>
+</div>
+</div>
+
+</div>
+<button class="btn btn-filled" onclick="addSingleStock()"><i class="fas fa-save"></i> Save Stock</button>
+</div>
+<div class="box">
+<h3><i class="fas fa-boxes-packing"></i> Bulk Add Stock</h3>
+<div class="row">
+<div class="group"><label>Supplier</label><input id="pSupplier"></div>
+<div class="group"><label>Supplier Phone</label><input id="pPhone"></div>
+<div class="group"><label>Date</label><input id="pDate" type="date"></div>
+<div class="group"><label>Invoice No.</label><input id="pInvoice"></div>
+<div class="group"><label>Payment</label><select id="pStatus"><option>Paid</option><option>Unpaid</option><option>Partial</option></select></div>
+</div>
+<div style="overflow-x:auto"><table class="bulk-table"><thead><tr><th>Category</th><th>Item</th><th class="th-imei1">IMEI 1</th><th class="th-imei2">IMEI 2</th><th class="th-subcat" style="display:none">Accessory Category</th><th>Qty</th><th>Cost</th><th>Sale</th><th>Warranty</th><th></th></tr></thead><tbody id="bulkRows"></tbody></table></div>
+<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<button class="btn btn-outlined" onclick="addBulkRow()"><i class="fas fa-plus"></i> Add Row</button>
+<button class="btn btn-filled" onclick="saveBulk()"><i class="fas fa-save"></i> Save Bulk Stock</button>
+<span class="shortcut-hint">Press <kbd>F2</kbd> to add row</span>
+</div>
+</div>
+</section>
+
+<section id="stock" class="tab">
+<div class="cards">
+<div class="card"><h3>Total Units</h3><div class="value" id="sUnits">0</div></div>
+<div class="card"><h3>New Mobiles</h3><div class="value" id="sNew">0</div></div>
+<div class="card"><h3>Used Mobiles</h3><div class="value" id="sUsed">0</div></div>
+<div class="card"><h3>Accessories</h3><div class="value" id="sAcc">0</div></div>
+<div class="card"><h3>Low Stock</h3><div class="value" id="sLow">0</div></div>
+</div>
+<div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+<h3><i class="fas fa-warehouse"></i> Current Stock</h3>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<button class="btn btn-outlined btn-sm" id="toggleCostBtn" onclick="toggleCostPrice()"><i class="fas fa-eye"></i> Show Cost</button>
+<button class="btn btn-outlined btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+<input class="search" id="stockSearch" oninput="renderStock()" placeholder="Search stock..." style="width:240px">
+</div></div>
+<div class="filter-group">
+<button class="filter-btn active" onclick="filterStock('all',this)">All</button>
+<button class="filter-btn" onclick="filterStock('mobiles',this)">Mobiles</button>
+<button class="filter-btn" onclick="filterStock('accessory',this)">Accessories</button>
+<button class="filter-btn" onclick="filterStock('oos',this)">Out of Stock</button>
+</div>
+<div style="overflow-x:auto"><table><thead><tr><th>Category</th><th>Item</th><th>IMEI</th><th id="thCost" style="display:none">Cost</th><th>Sale</th><th>Qty</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody id="stockTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="purchases" class="tab">
+<div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px"><h3><i class="fas fa-truck"></i> Supplier & Purchase Records</h3><input class="search" id="supplierSearch" oninput="renderPurchases()" placeholder="Search..." style="width:280px"></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Supplier</th><th>Phone</th><th>Invoice</th><th>Date</th><th>Payment</th><th>Item</th><th>Qty</th><th style="text-align:right">Actions</th></tr></thead><tbody id="purchaseTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="customerReturn" class="tab">
+<div class="note note-green"><i class="fas fa-rotate-left"></i><span><b>Customer Return:</b> Jab customer cheez wapas laata hai, yahan record karein. Stock automatically wapas add hoga.</span></div>
+<div class="box">
+<h3><i class="fas fa-rotate-left" style="color:var(--return-green)"></i> Customer Return Entry</h3>
+<div class="row"><div class="group"><label>Customer Name</label><input id="crCustomer" placeholder="Customer ka naam"></div><div class="group"><label>Phone</label><input id="crPhone" placeholder="03XXXXXXXXX"></div><div class="group"><label>Original Bill No.</label><input id="crBillNo" placeholder="DM-0001 (optional)"></div></div>
+<div class="row"><div class="group autocomplete"><label>Item / Model</label><input id="crItem" oninput="showReturnSuggestions('cr')" onfocus="showReturnSuggestions('cr')" autocomplete="off" placeholder="Type to search..."><div id="crSuggestions" class="suggestions"></div></div><div class="group"><label>IMEI</label><input id="crImei" placeholder="Auto-fill ya manually"></div><div class="group"><label>Return Qty</label><input id="crQty" type="number" min="1" value="1"></div></div>
+<div class="row"><div class="group"><label>Refund Amount (Rs.)</label><input id="crRefund" type="number" min="0" value="0"></div><div class="group"><label>Reason</label><select id="crReason"><option>Defective</option><option>Wrong Item</option><option>Changed Mind</option><option>Warranty Claim</option><option>Other</option></select></div><div class="group"><label>Notes</label><input id="crNotes" placeholder="Extra details..."></div></div>
+<button class="btn btn-return-in" onclick="saveCustomerReturn()"><i class="fas fa-rotate-left"></i> Save Customer Return</button>
+</div>
+</section>
+
+<section id="supplierReturn" class="tab">
+<div class="note note-red"><i class="fas fa-truck-ramp-box"></i><span><b>Supplier Return:</b> Jab item supplier ko wapis bhejni ho, yahan record karein. Stock se automatically minus hoga.</span></div>
+<div class="box">
+<h3><i class="fas fa-truck-ramp-box" style="color:var(--return-red)"></i> Supplier Return Entry</h3>
+<div class="row"><div class="group"><label>Supplier Name</label><input id="srSupplier" placeholder="Supplier ka naam"></div><div class="group"><label>Supplier Phone</label><input id="srPhone" placeholder="03XXXXXXXXX"></div><div class="group"><label>Return Date</label><input id="srDate" type="date"></div></div>
+<div class="row"><div class="group autocomplete"><label>Item / Model</label><input id="srItem" oninput="showReturnSuggestions('sr')" onfocus="showReturnSuggestions('sr')" autocomplete="off" placeholder="Type to search..."><div id="srSuggestions" class="suggestions"></div></div><div class="group"><label>IMEI</label><input id="srImei" placeholder="Auto-fill ya manually"></div><div class="group"><label>Return Qty</label><input id="srQty" type="number" min="1" value="1"></div></div>
+<div class="row"><div class="group"><label>Refund Received (Rs.)</label><input id="srRefund" type="number" min="0" value="0"></div><div class="group"><label>Reason</label><select id="srReason"><option>Defective</option><option>Dead on Arrival</option><option>Wrong Item Sent</option><option>Excess Stock</option><option>Warranty Replacement</option><option>Other</option></select></div><div class="group"><label>Notes</label><input id="srNotes" placeholder="Extra details..."></div></div>
+<button class="btn btn-return-out" onclick="saveSupplierReturn()"><i class="fas fa-truck-ramp-box"></i> Save Supplier Return</button>
+</div>
+</section>
+
+<section id="returnHistory" class="tab">
+<div class="cards">
+<div class="card"><h3>Total Returns</h3><div class="value" id="rhTotal">0</div></div>
+<div class="card"><h3>Customer Returns</h3><div class="value" id="rhCustomer" style="color:var(--return-green)">0</div></div>
+<div class="card"><h3>Supplier Returns</h3><div class="value" id="rhSupplier" style="color:var(--return-red)">0</div></div>
+<div class="card"><h3>Total Refund Out</h3><div class="value" id="rhRefund" style="color:var(--md-error)">Rs. 0</div></div>
+</div>
+<div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px"><h3><i class="fas fa-clock-rotate-left"></i> All Returns</h3><div class="filter-group" style="margin-bottom:0"><button class="filter-btn active" onclick="filterReturns('all',this)">All</button><button class="filter-btn" onclick="filterReturns('customer',this)">Customer</button><button class="filter-btn" onclick="filterReturns('supplier',this)">Supplier</button></div></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Type</th><th>Person</th><th>Item</th><th>IMEI</th><th>Qty</th><th>Refund</th><th>Reason</th><th style="text-align:right">Actions</th></tr></thead><tbody id="returnTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="khata" class="tab">
+<div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+<h3><i class="fas fa-book"></i> Customer Khata (Ledger)</h3>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<button class="btn btn-error btn-sm" onclick="addManualEntry('credit')"><i class="fas fa-plus"></i> Add Udhaar</button>
+<button class="btn btn-return-in btn-sm" onclick="addManualEntry('debit')"><i class="fas fa-hand-holding-dollar"></i> Add Wasooli</button>
+<input class="search" id="khataSearch" oninput="renderKhata()" placeholder="Search customer..." style="width:240px">
+</div></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Customer</th><th>Phone</th><th>Total Udhaar</th><th>Total Wasooli</th><th>Balance</th><th style="text-align:right">Actions</th></tr></thead><tbody id="khataTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="supplierKhata" class="tab">
+<div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+<h3><i class="fas fa-truck-ramp-box"></i> Supplier Khata (Wasooli)</h3>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<button class="btn btn-error btn-sm" onclick="addSupplierEntry('credit')"><i class="fas fa-plus"></i> Add Saman (Udhaar)</button>
+<button class="btn btn-return-in btn-sm" onclick="addSupplierEntry('debit')"><i class="fas fa-hand-holding-dollar"></i> Add Adaigi (Payment)</button>
+<input class="search" id="suppKhataSearch" oninput="renderSupplierKhata()" placeholder="Search supplier..." style="width:240px">
+</div></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Supplier</th><th>Phone</th><th>Total Saman</th><th>Total Adaigi</th><th>Balance (Baqaya)</th><th style="text-align:right">Actions</th></tr></thead><tbody id="suppKhataTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="expenses" class="tab">
+<div class="box">
+<h3><i class="fas fa-wallet"></i> Add Expense</h3>
+<div class="row"><div class="group"><label>Description</label><input id="eDesc" placeholder="Electricity, rent..."></div><div class="group"><label>Amount</label><input id="eAmount" type="number"></div></div>
+<button class="btn btn-filled" onclick="addExpense()"><i class="fas fa-save"></i> Save Expense</button>
+<h3 style="margin-top:28px">History</h3>
+<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th style="text-align:right">Actions</th></tr></thead><tbody id="expenseTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="reports" class="tab">
+<div class="cards">
+<div class="card"><h3>Total Sales</h3><div class="value" id="rSales">Rs. 0</div></div>
+<div class="card"><h3>Gross Profit</h3><div class="value" id="rProfit">Rs. 0</div></div>
+<div class="card"><h3>Total Expenses</h3><div class="value" id="rExpense">Rs. 0</div></div>
+<div class="card"><h3>Net Profit</h3><div class="value" id="rNet">Rs. 0</div></div>
+</div>
+<div class="box"><div style="margin-bottom:16px"><h3><i class="fas fa-chart-line"></i> Sales Report</h3></div><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Bill</th><th>Customer</th><th>Sales</th><th>Profit</th><th>Payment</th><th style="text-align:right">Actions</th></tr></thead><tbody id="reportSales"></tbody></table></div></div>
+</section>
+
+<section id="settings" class="tab">
+<div class="box">
+<h3><i class="fas fa-store"></i> Shop Information</h3>
+<div class="row">
+<div class="group" style="grid-column:1/-1">
+    <label>Shop Logo (PNG/JPG/SVG - Keep under 500KB)</label>
+    <input type="file" id="setLogo" accept="image/*" onchange="previewLogo(event)">
+    <img id="logoPreview" src="" style="max-height:60px; margin-top:10px; display:none; border-radius:8px;">
+</div>
+<div class="group"><label>Shop Name</label><input id="setShopName" placeholder="Shop Name"></div>
+<div class="group"><label>Shop No / Details</label><input id="setShopNo" placeholder="Shop No"></div>
+<div class="group" style="grid-column:1/-1"><label>Address</label><input id="setAddress" placeholder="Address"></div>
+<div class="group"><label>Phone Number</label><input id="setPhone" placeholder="03XXXXXXXXX"></div>
+<div class="group"><label>WhatsApp Number</label><input id="setWhatsapp" placeholder="03XXXXXXXXX"></div>
+</div>
+<button class="btn btn-filled" onclick="saveShopInfo()"><i class="fas fa-save"></i> Save Shop Info</button>
+</div>
+<div class="box">
+<h3><i class="fas fa-palette"></i> Theme Selection</h3>
+<p style="color:var(--md-on-surface-var);margin-bottom:16px;font-size:14px">Select a theme to change the look and colors of your system.</p>
+<div class="row" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+<div class="theme-card" onclick="changeTheme('default')" id="theme-default">
+<div class="theme-preview" style="background:linear-gradient(135deg, #4758a9 50%, #dce1ff 50%);"></div>
+<b>Default Blue</b>
+</div>
+<div class="theme-card" onclick="changeTheme('green')" id="theme-green">
+<div class="theme-preview" style="background:linear-gradient(135deg, #1b6e3a 50%, #c8e6c9 50%);"></div>
+<b>Forest Green</b>
+</div>
+<div class="theme-card" onclick="changeTheme('orange')" id="theme-orange">
+<div class="theme-preview" style="background:linear-gradient(135deg, #e65100 50%, #ffe0b2 50%);"></div>
+<b>Sunset Orange</b>
+</div>
+<div class="theme-card" onclick="changeTheme('dark')" id="theme-dark">
+<div class="theme-preview" style="background:linear-gradient(135deg, #121212 50%, #bb86fc 50%);"></div>
+<b>Dark Mode</b>
+</div>
+</div>
+</div>
+</section>
+
+<section id="backup" class="tab">
+<div class="box">
+<h3><i class="fas fa-cloud-arrow-down"></i> Backup / Restore</h3>
+<p style="color:var(--md-on-surface-var);margin-bottom:20px;font-size:14px;line-height:1.6">Download regular backups. Restore from old mobile-shop-register backup. <br><b>System also creates a hidden Shadow-Backup automatically on every save.</b></p>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<button class="btn btn-filled" onclick="downloadBackup()"><i class="fas fa-download"></i> Download Backup</button>
+<label class="btn btn-tonal" style="cursor:pointer"><i class="fas fa-upload"></i> Restore Backup<input type="file" accept=".json" onchange="restoreBackup(event)" style="display:none"></label>
+<button class="btn btn-error" onclick="deleteAllData()"><i class="fas fa-trash-can"></i> Delete All Data</button>
+</div><div id="restoreStatus" style="margin-top:16px"></div>
+</div>
+</section>
+</main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><p id="modalSubtitle"></p></div><div class="modal-body" id="modalBody"></div><div class="modal-foot" id="modalFoot"></div></div></div>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+var KEY="DADA_MOBILE_V17";
+var BACKUP_KEY="DADA_MOBILE_V17_BACKUP";
+var db;
+
+// SAFE DB INITIALIZATION (Prevents blank screen)
+try {
+    db = JSON.parse(localStorage.getItem(KEY)||'null');
+    if(!db || !db.inventory) {
+        var backupDb = JSON.parse(localStorage.getItem(BACKUP_KEY)||'null');
+        if(backupDb && backupDb.inventory) {
+            db = backupDb;
+            setTimeout(function(){ toast("System recovered data from Auto-Backup!", "info"); }, 1000);
+        } else {
+            db = {inventory:[],sales:[],expenses:[],customers:[],ledger:[],suppliers:[],supplierLedger:[],purchases:[],returns:[],billCount:0,settings:null,auth:null};
+        }
+    }
+} catch(e) {
+    console.error("DB Parse Error: ", e);
+    db = {inventory:[],sales:[],expenses:[],customers:[],ledger:[],suppliers:[],supplierLedger:[],purchases:[],returns:[],billCount:0,settings:null,auth:null};
+}
+
+// SAFETY CHECK: Ensure subCategories always exists
+if(!Array.isArray(db.subCategories)) db.subCategories = ["Cable", "Charger"];
+if(db.subCategories.indexOf("Cable") === -1) db.subCategories.unshift("Cable");
+if(db.subCategories.indexOf("Charger") === -1) db.subCategories.splice(1, 0, "Charger");
+
+if(!db.settings) db.settings = {
+    shopName: "Dada Mobile",
+    address: "Green Chowk, Iqbal Plaza, Mingora Swat",
+    shopNo: "Shop No. 9",
+    phone: "03417111411",
+    whatsapp: "03302474455",
+    theme: "default",
+    logo: ""
+};
+var SHOP = db.settings;
+
+if(!db.customers) db.customers=[];
+if(!db.ledger) db.ledger=[];
+if(!db.suppliers) db.suppliers=[];
+if(!db.supplierLedger) db.supplierLedger=[];
+
+if(db.billCount==null)db.billCount=0;
+if(db.billCount===0&&db.sales&&db.sales.length){db.billCount=db.sales.length;for(var mi=0;mi<db.sales.length;mi++){if(String(db.sales[mi].id).indexOf("DM-")!==0)db.sales[mi].id="DM-"+String(mi+1).padStart(4,'0');}saveDB();}
+if(!Array.isArray(db.inventory))db.inventory=[];if(!Array.isArray(db.sales))db.sales=[];if(!Array.isArray(db.expenses))db.expenses=[];
+if(!Array.isArray(db.customers))db.customers=[];if(!Array.isArray(db.ledger))db.ledger=[];
+if(!Array.isArray(db.suppliers))db.suppliers=[];if(!Array.isArray(db.supplierLedger))db.supplierLedger=[];
+if(!Array.isArray(db.purchases))db.purchases=[];if(!Array.isArray(db.returns))db.returns=[];
+
+for(var si=0;si<db.inventory.length;si++){var it=db.inventory[si];it.qty=parseInt(it.qty)||0;it.cost=parseFloat(it.cost)||0;it.retail=parseFloat(it.retail)||0;if(!it.category)it.category="new";if(it.imei==null)it.imei="";if(it.imei2==null)it.imei2="";if(!it.warranty)it.warranty="";if(!it.supplier)it.supplier="";if(!it.supplierPhone)it.supplierPhone="";if(!it.purchaseDate)it.purchaseDate="";if(!it.invoice)it.invoice="";if(!it.paymentStatus)it.paymentStatus="Paid";if(!it.sellerName)it.sellerName="";if(!it.sellerPhone)it.sellerPhone="";if(!it.sellerCnic)it.sellerCnic="";if(!it.subCat)it.subCat="";}
+for(var se=0;se<db.sales.length;se++){var sa=db.sales[se];sa.total=parseFloat(sa.total)||0;sa.subtotal=parseFloat(sa.subtotal)||0;sa.discount=parseFloat(sa.discount)||0;sa.profit=parseFloat(sa.profit)||0;}
+for(var ex=0;ex<db.expenses.length;ex++)db.expenses[ex].amount=parseFloat(db.expenses[ex].amount)||0;
+
+var cart=[],currentStockFilter='all',currentReturnFilter='all',editingRowId=null,showCost=false,showQuickCost=false;
+var salesChartInstance = null;
+var isLoggedIn = false;
+
+function $(id){return document.getElementById(id);}
+function v(id){var el=$(id);return el?el.value.trim():"";}
+function n(id){var val=parseFloat($(id).value);return isNaN(val)?0:val;}
+function money(x){var num=parseFloat(x);if(isNaN(num))num=0;return"Rs. "+num.toLocaleString();}
+function esc(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function cat(c, sub){ if(c === "accessory") return "Accessories" + (sub ? " ("+sub+")" : ""); return c==="new"?"New Mobile":c==="used"?"Used Mobile":"Accessories"; }
+function catOpts(s){return'<option value="new"'+(s==="new"?" selected":"")+'>New Mobile</option><option value="used"'+(s==="used"?" selected":"")+'>Used Mobile</option><option value="accessory"'+(s==="accessory"?" selected":"")+'>Accessories</option>';}
+function payBadge(s){var m={Paid:"badge-paid",Unpaid:"badge-unpaid",Partial:"badge-partial"};return'<span class="badge '+(m[s]||'badge-paid')+'">'+esc(s)+'</span>';}
+function today(){return new Date().toISOString().slice(0,10);}
+
+// Generate Sub-Category Options dynamically
+function getSubCatOptions(selected) {
+    if(!Array.isArray(db.subCategories)) db.subCategories = ["Cable", "Charger"];
+    if(db.subCategories.indexOf("Cable") === -1) db.subCategories.unshift("Cable");
+    if(db.subCategories.indexOf("Charger") === -1) db.subCategories.splice(1, 0, "Charger");
+    var opts = "";
+    for(var i=0; i<db.subCategories.length; i++) {
+        opts += '<option value="'+esc(db.subCategories[i])+'"'+(selected===db.subCategories[i]?" selected":"")+'>'+esc(db.subCategories[i])+'</option>';
+    }
+    opts += '<option value="Other"'+(selected==="Other"?" selected":"")+'>Other (Add New)</option>';
+    return opts;
+}
+
+// Save to Main and Shadow Backup
+function saveDB(){
+    try {
+        localStorage.setItem(KEY, JSON.stringify(db));
+        localStorage.setItem(BACKUP_KEY, JSON.stringify(db)); 
+        updateAll();
+    } catch(e) {
+        toast("Storage Full! Logo size might be too large.", "error");
+    }
+}
+
+function findInv(id){return db.inventory.find(function(x){return String(x.id)===String(id);});}
+function findSale(id){return db.sales.find(function(x){return String(x.id)===String(id);});}
+function findReturn(id){return db.returns.find(function(x){return String(x.id)===String(id);});}
+
+function toast(msg,type){type=type||"success";var ic={success:"fa-check-circle",error:"fa-exclamation-circle",info:"fa-info-circle"};var el=document.createElement("div");el.className="toast toast-"+type;el.innerHTML='<i class="fas '+(ic[type]||ic.info)+'"></i>'+esc(msg);$("toastContainer").appendChild(el);setTimeout(function(){if(el.parentNode)el.remove();},3200);}
+function openModal(title,body,foot,sub){$("modalTitle").innerHTML=title;$("modalSubtitle").textContent=sub||"";$("modalBody").innerHTML=body;$("modalFoot").innerHTML=foot||"";$("modalOverlay").classList.add("show");document.body.style.overflow="hidden";}
+function closeModal(){$("modalOverlay").classList.remove("show");document.body.style.overflow="";}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();if(e.key==="F2"){e.preventDefault();addBulkRow();var rows=document.querySelectorAll("#bulkRows tr");if(rows.length){var last=rows[rows.length-1];last.scrollIntoView({behavior:"smooth",block:"nearest"});var fi=last.querySelector(".bc");if(fi)fi.focus();}}});
+
+function toggleSidebar(){$("sidebar").classList.toggle("open");$("sidebarOverlay").classList.toggle("show");}
+function openTab(id,el){document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active");});$(id).classList.add("active");document.querySelectorAll(".nav button").forEach(function(x){x.classList.remove("active");});el.classList.add("active");$("pageTitle").textContent=el.textContent.trim();$("sidebar").classList.remove("open");$("sidebarOverlay").classList.remove("show");}
+ $("today").textContent=new Date().toLocaleDateString("en-PK",{dateStyle:"full"});$("pDate").value=today();$("srDate").value=today();
+
+function initAuth() {
+    isLoggedIn = true;
+    var overlay = $("loginOverlay");
+    if(overlay) overlay.style.display = "none";
+}
+
+function showSetup() {
+    $("loginView").style.display="none";
+    $("recoveryView").style.display="none";
+    $("setupView").style.display="block";
+    $("loginOverlay").style.display="flex";
+}
+
+function saveSetup() {
+    var u = v("setupUser"), p = v("setupPass"), q = v("setupQ"), a = v("setupA");
+    if(!u || !p || !q || !a) return toast("All fields are required.","error");
+    db.auth = { user: u, pass: p, question: q, answer: a };
+    localStorage.setItem(KEY, JSON.stringify(db));
+    toast("Security setup complete!");
+    doLoginSuccess();
+}
+
+function showLogin() {
+    $("setupView").style.display="none";
+    $("recoveryView").style.display="none";
+    $("loginView").style.display="block";
+    $("loginOverlay").style.display="flex";
+    $("loginUser").value=""; $("loginPass").value="";
+}
+
+function doLogin() {
+    var u = v("loginUser"), p = v("loginPass");
+    if(u === db.auth.user && p === db.auth.pass) {
+        doLoginSuccess();
+    } else {
+        toast("Invalid username or password.","error");
+    }
+}
+
+function doLoginSuccess() {
+    isLoggedIn = true;
+    $("loginOverlay").style.display="none";
+    updateAll();
+}
+
+function doLogout() {
+    isLoggedIn = true;
+    var overlay = $("loginOverlay");
+    if(overlay) overlay.style.display = "none";
+}
+
+function showRecovery() {
+    $("loginView").style.display="none";
+    $("setupView").style.display="none";
+    $("recoveryView").style.display="block";
+    $("recUser").value=""; 
+    $("recQBox").style.display="none";
+    $("recAnsBox").style.display="none";
+    $("recNewPassBox").style.display="none";
+    $("recBtn").innerHTML = '<i class="fas fa-arrow-right"></i> Next';
+    $("recBtn").onclick = checkRecUser;
+}
+
+function checkRecUser() {
+    var u = v("recUser");
+    if(u !== db.auth.user) return toast("Username not found.","error");
+    
+    $("recQ").value = db.auth.question;
+    $("recQBox").style.display="block";
+    $("recAnsBox").style.display="block";
+    $("recBtn").innerHTML = '<i class="fas fa-check"></i> Verify Answer';
+    $("recBtn").onclick = verifyRecAns;
+}
+
+function verifyRecAns() {
+    var ans = v("recAns").toLowerCase();
+    if(ans === db.auth.answer.toLowerCase()) {
+        $("recNewPassBox").style.display="block";
+        $("recBtn").innerHTML = '<i class="fas fa-save"></i> Set New Password';
+        $("recBtn").onclick = setNewPass;
+    } else {
+        toast("Wrong answer.","error");
+    }
+}
+
+function setNewPass() {
+    var np = v("recNewPass");
+    if(np.length < 3) return toast("Password too short.","error");
+    db.auth.pass = np;
+    localStorage.setItem(KEY, JSON.stringify(db));
+    toast("Password reset successful! Please login.");
+    showLogin();
+}
+
+function applyTheme(themeName) {
+    var root = document.documentElement;
+    if(themeName === 'green') {
+        root.style.setProperty('--md-primary', '#1b6e3a');
+        root.style.setProperty('--md-on-primary', '#fff');
+        root.style.setProperty('--md-primary-container', '#d4f0d4');
+        root.style.setProperty('--md-secondary', '#2e7d32');
+        root.style.setProperty('--md-secondary-container', '#c8e6c9');
+    } else if(themeName === 'orange') {
+        root.style.setProperty('--md-primary', '#e65100');
+        root.style.setProperty('--md-on-primary', '#fff');
+        root.style.setProperty('--md-primary-container', '#ffe0b2');
+        root.style.setProperty('--md-secondary', '#ef6c00');
+        root.style.setProperty('--md-secondary-container', '#ffe0b2');
+    } else if(themeName === 'dark') {
+        root.style.setProperty('--md-primary', '#bb86fc');
+        root.style.setProperty('--md-on-primary', '#000');
+        root.style.setProperty('--md-primary-container', '#4a148c');
+        root.style.setProperty('--md-secondary', '#03dac6');
+        root.style.setProperty('--md-secondary-container', '#018786');
+        root.style.setProperty('--md-surface', '#121212');
+        root.style.setProperty('--md-on-surface', '#e0e0e0');
+        root.style.setProperty('--md-surface-c', '#1e1e1e');
+        root.style.setProperty('--md-surface-ch', '#2c2c2c');
+        root.style.setProperty('--md-surface-cl', '#252525');
+        root.style.setProperty('--md-on-surface-var', '#aaaaaa');
+        root.style.setProperty('--md-outline-var', '#383838');
+        root.style.setProperty('--md-inverse-surface', '#e0e0e0');
+        root.style.setProperty('--md-inverse-on-surface', '#121212');
+    } else { 
+        root.style.setProperty('--md-primary', '#4758a9');
+        root.style.setProperty('--md-on-primary', '#fff');
+        root.style.setProperty('--md-primary-container', '#dce1ff');
+        root.style.setProperty('--md-secondary', '#5c5d72');
+        root.style.setProperty('--md-secondary-container', '#e1e0f9');
+        root.style.setProperty('--md-surface', '#fefbff');
+        root.style.setProperty('--md-on-surface', '#1d1b20');
+        root.style.setProperty('--md-surface-c', '#f2edf7');
+        root.style.setProperty('--md-surface-ch', '#ece6f0');
+        root.style.setProperty('--md-surface-cl', '#f8f2fc');
+        root.style.setProperty('--md-on-surface-var', '#49454f');
+        root.style.setProperty('--md-outline-var', '#c9c5d0');
+        root.style.setProperty('--md-inverse-surface', '#322f35');
+        root.style.setProperty('--md-inverse-on-surface', '#f5eff7');
+    }
+    
+    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+    if($("theme-"+themeName)) $("theme-"+themeName).classList.add('active');
+    
+    db.settings.theme = themeName;
+    localStorage.setItem(KEY, JSON.stringify(db));
+}
+
+function previewLogo(event) {
+    var file = event.target.files[0];
+    if(!file) return;
+    if(file.size > 1048576) { // 1MB limit
+        toast("Image size is too large! Please use an image under 1MB.", "error");
+        event.target.value = "";
+        return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        $("logoPreview").src = e.target.result;
+        $("logoPreview").style.display = "block";
+    };
+    reader.readAsDataURL(file);
+}
+
+function loadSettingsUI() {
+    $("setShopName").value = db.settings.shopName;
+    $("setShopNo").value = db.settings.shopNo;
+    $("setAddress").value = db.settings.address;
+    $("setPhone").value = db.settings.phone;
+    $("setWhatsapp").value = db.settings.whatsapp;
+    if(db.settings.logo) {
+        $("logoPreview").src = db.settings.logo;
+        $("logoPreview").style.display = "block";
+    } else {
+        $("logoPreview").style.display = "none";
+    }
+}
+
+function saveShopInfo() {
+    db.settings.shopName = v("setShopName") || "My Shop";
+    db.settings.shopNo = v("setShopNo");
+    db.settings.address = v("setAddress");
+    db.settings.phone = v("setPhone");
+    db.settings.whatsapp = v("setWhatsapp");
+    
+    var logoSrc = $("logoPreview").src;
+    if(logoSrc && logoSrc.startsWith("data:image")) {
+        db.settings.logo = logoSrc;
+    }
+    
+    SHOP = db.settings; 
+    saveDB();
+    toast("Shop information saved!");
+}
+
+function changeTheme(themeName) {
+    applyTheme(themeName);
+    toast("Theme changed to "+themeName);
+}
+
+function stockCategoryChanged(){
+    var c=v("iCat");
+    var m=c!=="accessory";
+    $("iImei").disabled=!m;
+    $("iImei2").disabled=!m;
+    if(!m){$("iImei").value="";$("iImei2").value="";}
+    
+    if(c === "accessory") {
+        $("accSubCatBox").style.display = "block";
+        $("iSubCat").innerHTML = getSubCatOptions("");
+    } else {
+        $("accSubCatBox").style.display = "none";
+    }
+    
+    $("iOtherSubCat").style.display = "none";
+    $("iOtherSubCat").value = "";
+    
+    var isUsed = c === "used";
+    $("sellerBox").style.display = isUsed ? "block" : "none";
+    if(!isUsed){
+        $("iSellerName").value="";
+        $("iSellerPhone").value="";
+        $("iSellerCnic").value="";
+    }
+    showStockNameSuggestions();
+}
+
+function toggleSingleOtherCat(){
+    var sel = $("iSubCat");
+    var inp = $("iOtherSubCat");
+    var btn = $("saveSingleSubCatBtn");
+    if(sel.value === "Other") {
+        inp.style.display = "block";
+        if(btn) btn.style.display = "inline-flex";
+        inp.focus();
+    } else {
+        inp.style.display = "none";
+        if(btn) btn.style.display = "none";
+        inp.value = "";
+    }
+}
+
+// Save a new accessory sub-category immediately, without requiring stock to be saved.
+function saveNewSubCategory(mode){
+    try {
+        var inp = mode === "single" ? $("iOtherSubCat") : null;
+        if(!inp) return;
+        var name = inp.value.trim();
+        if(!name) return toast("Please type a category name.", "error");
+        if(!Array.isArray(db.subCategories)) db.subCategories = ["Cable", "Charger"];
+        var existing = db.subCategories.find(function(x){ return String(x).toLowerCase() === name.toLowerCase(); });
+        if(!existing) {
+            db.subCategories.push(name);
+            saveDB();
+            toast("Category saved: " + name, "success");
+        } else {
+            name = existing;
+            toast("Category already exists.", "info");
+        }
+        $("iSubCat").innerHTML = getSubCatOptions(name);
+        $("iSubCat").value = name;
+        inp.style.display = "none";
+        inp.value = "";
+        if($("saveSingleSubCatBtn")) $("saveSingleSubCatBtn").style.display = "none";
+    } catch(e) {
+        console.error(e);
+        toast("Error saving category: " + e.message, "error");
+    }
+}
+
+function manageSubCategories(){
+    if(!Array.isArray(db.subCategories)) db.subCategories=["Cable","Charger"];
+    var rows=db.subCategories.map(function(name,idx){
+        var safe=esc(name);
+        return '<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--md-outline-variant)">'+
+          '<div style="flex:1"><b>'+safe+'</b></div>'+
+          '<button class="btn btn-tonal btn-sm" onclick="editSubCategory('+idx+')"><i class="fas fa-pen"></i> Edit</button>'+
+          '<button class="btn btn-error btn-sm" onclick="deleteSubCategory('+idx+')"><i class="fas fa-trash-can"></i> Delete</button>'+
+        '</div>';
+    }).join('');
+    openModal('<i class="fas fa-layer-group"></i> Manage Accessory Categories',
+      '<p style="margin-bottom:12px;color:var(--md-on-surface-var)">یہاں سے کسی بھی Accessories category کا نام تبدیل یا category حذف کر سکتے ہیں۔</p>'+rows,
+      '<button class="btn btn-text" onclick="closeModal()">Close</button>');
+}
+
+function editSubCategory(idx){
+    var oldName=db.subCategories[idx];
+    if(oldName==null)return;
+    var newName=prompt('New category name:',oldName);
+    if(newName===null)return;
+    newName=newName.trim();
+    if(!newName)return toast('Category name required.','error');
+    if(newName.toLowerCase()===oldName.toLowerCase())return toast('No changes made.','info');
+    var duplicate=db.subCategories.some(function(x,i){return i!==idx && String(x).toLowerCase()===newName.toLowerCase();});
+    if(duplicate)return toast('A category with this name already exists.','error');
+    db.subCategories[idx]=newName;
+    function renameIn(arr){
+        if(!Array.isArray(arr))return;
+        arr.forEach(function(x){
+            if(x && x.subCat===oldName)x.subCat=newName;
+            if(x && Array.isArray(x.items)) x.items.forEach(function(it){if(it && it.subCat===oldName)it.subCat=newName;});
+        });
+    }
+    renameIn(db.inventory); renameIn(db.purchases); renameIn(db.returns); renameIn(db.sales);
+    saveDB();
+    closeModal();
+    refreshAccessoryCategorySelects();
+    toast('Category renamed to: '+newName,'success');
+}
+
+function deleteSubCategory(idx){
+    var name=db.subCategories[idx];
+    if(name==null)return;
+    if(name==='Cable'||name==='Charger')return toast('Default categories Cable and Charger cannot be deleted.','error');
+    var inUse=false;
+    function check(arr){
+        if(!Array.isArray(arr))return;
+        arr.forEach(function(x){
+            if(x && x.subCat===name)inUse=true;
+            if(x && Array.isArray(x.items))x.items.forEach(function(it){if(it && it.subCat===name)inUse=true;});
+        });
+    }
+    check(db.inventory);check(db.purchases);check(db.returns);check(db.sales);
+    if(inUse)return toast('This category is already used in stock/records. Edit (rename) it instead of deleting.','error');
+    if(!confirm('Delete category "'+name+'"?'))return;
+    db.subCategories.splice(idx,1);
+    saveDB();
+    closeModal();
+    refreshAccessoryCategorySelects();
+    toast('Category deleted: '+name,'success');
+}
+
+function refreshAccessoryCategorySelects(){
+    var current=$('iSubCat') ? $('iSubCat').value : '';
+    if($('iSubCat')){
+        $('iSubCat').innerHTML=getSubCatOptions(db.subCategories.indexOf(current)>=0?current:'');
+    }
+    document.querySelectorAll('.bsc').forEach(function(sel){
+        var val=sel.value;
+        sel.innerHTML=getSubCatOptions(db.subCategories.indexOf(val)>=0?val:'Cable');
+    });
+}
+
+function showStockNameSuggestions(){
+    var c = v("iCat"); 
+    var q = v("iName").toLowerCase();
+    var list = db.inventory.filter(function(x){
+        return x.category === c && (!q || x.name.toLowerCase().indexOf(q) !== -1);
+    });
+    
+    var uniqueNames = [];
+    var uniqueList = [];
+    for(var i=0; i<list.length; i++) {
+        if(uniqueNames.indexOf(list[i].name.toLowerCase()) === -1) {
+            uniqueNames.push(list[i].name.toLowerCase());
+            uniqueList.push(list[i]);
+        }
+    }
+    
+    var box = $("stockNameSuggestions");
+    box.innerHTML = "";
+    for(var i=0; i<Math.min(uniqueList.length, 15); i++) {
+        (function(x){
+            var div = document.createElement("div");
+            div.innerHTML = '<b>'+esc(x.name)+'</b>';
+            div.addEventListener("mousedown", function(e){
+                e.preventDefault();
+                $("iName").value = x.name;
+                box.style.display = "none";
+            });
+            box.appendChild(div);
+        })(uniqueList[i]);
+    }
+    box.style.display = uniqueList.length ? "block" : "none";
+}
+
+function addSingleStock(){
+    try {
+        var c=v("iCat"),name=v("iName"),imei=v("iImei"),imei2=v("iImei2"),qty=n("iQty"),cost=n("iCost"),ret=n("iRetail"),w=v("iWarranty");
+        if(!name||ret<=0)return toast("Name and selling price required.","error");
+        if((c==="new"||c==="used")&&!imei)return toast("IMEI 1 required for mobile.","error");
+        if(c==="accessory"){imei="";imei2="";}
+        if(c!=="accessory"&&qty!==1)return toast("Mobiles: Qty must be 1.","error");
+        if(imei&&db.inventory.some(function(x){return x.imei===imei;}))return toast("IMEI already exists.","error");
+        
+        var sellerName="", sellerPhone="", sellerCnic="";
+        if(c==="used"){
+            sellerName=v("iSellerName");
+            sellerPhone=v("iSellerPhone");
+            sellerCnic=v("iSellerCnic");
+            if(!sellerName || !sellerPhone || !sellerCnic) return toast("Seller Name, Phone & CNIC are required for Used Mobiles.","error");
+        }
+        
+        var subCat = "";
+        if(c === "accessory") {
+            subCat = v("iSubCat");
+            if(subCat === "Other") {
+                subCat = v("iOtherSubCat");
+                if(!subCat) return toast("Please type the new category name.", "error");
+                if(db.subCategories.indexOf(subCat) === -1) {
+                    db.subCategories.push(subCat);
+                }
+            }
+        }
+        
+        var newItem={id:Date.now()+Math.random(),category:c,subCat:subCat,name:name,imei:imei,imei2:imei2,qty:qty,cost:cost,retail:ret,warranty:w,supplier:"",supplierPhone:"",purchaseDate:today(),invoice:"",paymentStatus:"Paid",sellerName:sellerName,sellerPhone:sellerPhone,sellerCnic:sellerCnic};
+        
+        if(c==="accessory"){
+            var old=db.inventory.find(function(x){return x.category==="accessory"&&x.subCat===subCat&&x.name.toLowerCase()===name.toLowerCase()&&x.retail===ret;});
+            if(old)old.qty+=qty;
+            else db.inventory.push(newItem);
+        } else db.inventory.push(newItem);
+        
+        saveDB();toast("Stock added.");
+        $("iName").value="";$("iImei").value="";$("iImei2").value="";$("iQty").value=1;
+        $("iSellerName").value="";$("iSellerPhone").value="";$("iSellerCnic").value="";
+        $("stockNameSuggestions").style.display="none";
+        
+        if(c === "accessory") {
+            $("iSubCat").innerHTML = getSubCatOptions(subCat);
+            $("iOtherSubCat").style.display = "none";
+            $("iOtherSubCat").value = "";
+        }
+    } catch(e) {
+        console.error(e);
+        toast("Error saving stock: " + e.message, "error");
+    }
+}
+
+function addBulkRow(){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><select class="bc" onchange="bulkCatChanged(this)">'+catOpts("accessory")+'</select></td>'+
+                 '<td><input class="bn" placeholder="Item name"></td>'+
+                 '<td class="td-imei1"><input class="bi1" placeholder="IMEI 1"></td>'+
+                 '<td class="td-imei2"><input class="bi2" placeholder="IMEI 2"></td>'+
+                 '<td class="td-subcat" style="display:none">'+
+                    '<select class="bsc" onchange="toggleBulkOtherCat(this)">'+getSubCatOptions("Cable")+'</select>'+
+                    '<div style="display:flex;gap:6px;align-items:center"><input class="bsc_other sub-cat-input" style="display:none;flex:1;margin-top:0" placeholder="New category name" onkeydown="if(event.key===\"Enter\"){event.preventDefault();saveBulkSubCategory(this);}"><button type="button" class="btn btn-tonal bsc_save" style="display:none;white-space:nowrap" onclick="saveBulkSubCategory(this)">Save</button></div>'+
+                 '</td>'+
+                 '<td><input class="bq" type="number" min="1" value="1"></td>'+
+                 '<td><input class="bco" type="number" min="0" placeholder="Cost"></td>'+
+                 '<td><input class="br" type="number" min="0" placeholder="Sale"></td>'+
+                 '<td><input class="bw" placeholder="Warranty"></td>'+
+                 '<td><button class="icon-btn ib-del" onclick="this.closest(\'tr\').remove()"><i class="fas fa-xmark"></i></button></td>';
+    $("bulkRows").appendChild(tr);
+    bulkCatChanged(tr.querySelector(".bc")); 
+}
+
+function bulkCatChanged(sel){
+    var tr = sel.closest('tr');
+    var isAcc = sel.value === "accessory";
+    tr.querySelector('.td-imei1').style.display = isAcc ? 'none' : 'table-cell';
+    tr.querySelector('.td-imei2').style.display = isAcc ? 'none' : 'table-cell';
+    tr.querySelector('.td-subcat').style.display = isAcc ? 'table-cell' : 'none';
+    
+    if(!isAcc) {
+        var otherInp = tr.querySelector('.bsc_other');
+        var bscSel = tr.querySelector('.bsc');
+        if(otherInp) otherInp.style.display = 'none';
+        if(bscSel) bscSel.value = 'Cable';
+    }
+    
+    document.querySelector('.th-imei1').style.display = isAcc ? 'none' : 'table-cell';
+    document.querySelector('.th-imei2').style.display = isAcc ? 'none' : 'table-cell';
+    document.querySelector('.th-subcat').style.display = isAcc ? 'table-cell' : 'none';
+}
+
+function toggleBulkOtherCat(sel){
+    var tr = sel.closest('tr');
+    var inp = tr.querySelector('.bsc_other');
+    var btn = tr.querySelector('.bsc_save');
+    if(sel.value === "Other") {
+        inp.style.display = "block";
+        if(btn) btn.style.display = "inline-flex";
+        inp.focus();
+    } else {
+        inp.style.display = "none";
+        if(btn) btn.style.display = "none";
+        inp.value = "";
+    }
+}
+
+function saveBulkSubCategory(el){
+    try {
+        var tr = el.closest('tr');
+        var inp = tr.querySelector('.bsc_other');
+        var sel = tr.querySelector('.bsc');
+        var name = inp.value.trim();
+        if(!name) return toast("Please type a category name.", "error");
+        if(!Array.isArray(db.subCategories)) db.subCategories = ["Cable", "Charger"];
+        var existing = db.subCategories.find(function(x){ return String(x).toLowerCase() === name.toLowerCase(); });
+        if(!existing) { db.subCategories.push(name); saveDB(); toast("Category saved: " + name, "success"); }
+        else { name = existing; toast("Category already exists.", "info"); }
+        sel.innerHTML = getSubCatOptions(name);
+        sel.value = name;
+        inp.style.display = "none"; inp.value = "";
+        el.style.display = "none";
+    } catch(e) {
+        console.error(e);
+        toast("Error saving category: " + e.message, "error");
+    }
+}
+
+function saveBulk(){
+    try {
+        var supplier=v("pSupplier");
+        if(!supplier)return toast("Supplier name required.","error");
+        var rows=document.querySelectorAll("#bulkRows tr");
+        if(!rows.length)return toast("Add at least one row.","error");
+        
+        for(var ri=0;ri<rows.length;ri++){
+            var r=rows[ri];
+            var c=r.querySelector(".bc").value,
+                name=r.querySelector(".bn").value.trim(),
+                i1=r.querySelector(".bi1").value.trim(),
+                i2=r.querySelector(".bi2").value.trim(),
+                qty=parseFloat(r.querySelector(".bq").value)||0,
+                cost=parseFloat(r.querySelector(".bco").value)||0,
+                ret=parseFloat(r.querySelector(".br").value)||0,
+                w=r.querySelector(".bw").value.trim();
+                
+            if(!name)continue;
+            if(!qty||!ret)return toast("Qty & price required: "+name,"error");
+            if(c!=="accessory"&&(qty!==1||!i1))return toast("Mobiles need Qty=1 & IMEI: "+name,"error");
+            if(c==="accessory"){i1="";i2="";}
+            if(i1&&db.inventory.some(function(x){return x.imei===i1;}))return toast("Duplicate IMEI: "+i1,"error");
+            
+            var subCat = "";
+            if(c === "accessory") {
+                var selSub = r.querySelector(".bsc").value;
+                if(selSub === "Other") {
+                    subCat = r.querySelector(".bsc_other").value.trim();
+                    if(!subCat) return toast("Please type new category name for "+name, "error");
+                    if(db.subCategories.indexOf(subCat) === -1) {
+                        db.subCategories.push(subCat);
+                    }
+                } else {
+                    subCat = selSub;
+                }
+            }
+            
+            var bItem={id:Date.now()+Math.random(),category:c,subCat:subCat,name:name,imei:i1,imei2:i2,qty:qty,cost:cost,retail:ret,warranty:w,supplier:supplier,supplierPhone:v("pPhone"),purchaseDate:v("pDate")||today(),invoice:v("pInvoice"),paymentStatus:v("pStatus"),sellerName:"",sellerPhone:"",sellerCnic:""};
+            db.inventory.push(bItem);
+            db.purchases.push(Object.assign({},bItem));
+        }
+        $("bulkRows").innerHTML="";
+        addBulkRow();
+        saveDB();
+        toast("Bulk stock saved.");
+    } catch(e) {
+        console.error(e);
+        toast("Error saving bulk: " + e.message, "error");
+    }
+}
+
+function showItemSuggestions(){
+    var q=v("bItem").toLowerCase(),c=v("bCat");
+    var list=db.inventory.filter(function(x){
+        return x.category===c && x.qty>0 && (!q || x.name.toLowerCase().indexOf(q)!==-1 || (x.imei||"").toLowerCase().indexOf(q)!==-1);
+    });
+    var box=$("suggestions");
+    box.innerHTML="";
+    for(var si=0;si<Math.min(list.length,20);si++){
+        (function(x){
+            var div=document.createElement("div");
+            div.innerHTML='<b>'+esc(x.name)+'</b> — Qty '+x.qty+' — '+money(x.retail)+(x.imei?' — IMEI '+esc(x.imei):'');
+            div.addEventListener("mousedown",function(e){
+                e.preventDefault();
+                $("bItem").value=x.name;
+                $("bCat").value=x.category;
+                $("bPrice").value=x.retail;
+                box.style.display="none";
+            });
+            box.appendChild(div);
+        })(list[si]);
+    }
+    box.style.display=list.length?"block":"none";
+}
+document.addEventListener("click",function(e){if(!e.target.closest(".autocomplete")){$("suggestions").style.display="none";$("crSuggestions").style.display="none";$("srSuggestions").style.display="none";$("stockNameSuggestions").style.display="none";}});
+function addToCart(){var c=v("bCat"),name=v("bItem"),qty=n("bQty"),price=n("bPrice");if(!name||price<=0)return toast("Select item and set price.","error");if(!$("bCustomer").value)$("bCustomer").value="Walk-in Customer";var x=db.inventory.find(function(x){return x.category===c&&x.name.toLowerCase()===name.toLowerCase()&&x.qty>0;});if(!x)return toast("Select from suggestions.","error");if(qty<1||qty>x.qty)return toast("Available: "+x.qty,"error");if(c!=="accessory"&&qty!==1)return toast("Mobiles: Qty must be 1.","error");if(price<x.cost)toast("Selling below cost!","info");cart.push({category:c,item:x.name,qty:qty,price:price,cost:x.cost,imei:x.imei||"",total:qty*price,warranty:x.warranty||""});renderCart();$("bItem").value="";$("bPrice").value="";$("bQty").value=1;$("bItem").focus();}
+function renderCart(){var html='';for(var i=0;i<cart.length;i++){var x=cart[i];html+='<tr><td>'+cat(x.category)+'</td><td>'+esc(x.item)+'</td><td>'+(x.imei?esc(x.imei):"-")+'</td><td>'+x.qty+'</td><td>'+money(x.price)+'</td><td>'+money(x.total)+'</td><td><button class="icon-btn ib-del" onclick="cart.splice('+i+',1);renderCart()"><i class="fas fa-xmark"></i></button></td></tr>';}$("cart").innerHTML=html;var sub=0;for(var i=0;i<cart.length;i++)sub+=cart[i].total;var disc=Math.min(n("bDiscount"),sub);$("billSub").textContent=money(sub);$("billDisc").textContent=money(disc);$("billGrand").textContent=money(sub-disc);}
+function clearCart(){cart=[];$("bCustomer").value="";$("bPhone").value="";$("bItem").value="";$("bPrice").value="";$("bQty").value=1;$("bDiscount").value=0;renderCart();}
+function saveBill(){if(!cart.length)return toast("Add at least one item.","error");var customer=v("bCustomer")||"Walk-in Customer",phone=v("bPhone"),payment=v("bPayment");var sub=0;for(var i=0;i<cart.length;i++)sub+=cart[i].total;var disc=Math.min(n("bDiscount"),sub),total=sub-disc;var profit=0;for(var i=0;i<cart.length;i++)profit+=(cart[i].price-cart[i].cost)*cart[i].qty;profit-=disc;for(var ci=0;ci<cart.length;ci++){var l=cart[ci];var invItem=db.inventory.find(function(x){return x.category===l.category&&x.name===l.item&&x.imei===l.imei;});if(!invItem||invItem.qty<l.qty)return toast("Unavailable: "+l.item,"error");}for(var di=0;di<cart.length;di++){var dl=cart[di];var dItem=db.inventory.find(function(x){return x.category===dl.category&&x.name===dl.item&&x.imei===dl.imei;});if(dItem)dItem.qty-=dl.qty;}db.billCount=(db.billCount||0)+1;var billId="DM-"+String(db.billCount).padStart(4,'0');var bill={id:billId,date:today(),time:new Date().toLocaleTimeString(),customer:customer,phone:phone,payment:payment,items:cart.slice(),subtotal:sub,discount:disc,total:total,profit:profit};db.sales.push(bill);
+if(payment==="credit"){
+    var custId = phone ? "P"+phone : "N"+customer.replace(/\s/g,'');
+    if(!db.customers.find(x=>x.id===custId)) db.customers.push({id:custId, name:customer, phone:phone});
+    db.ledger.push({id: Date.now()+Math.random(), custId:custId, date:today(), time:new Date().toLocaleTimeString(), type:"credit", desc:"Bill "+billId, amount:total});
+}
+var savedBill=JSON.parse(JSON.stringify(bill));cart=[];$("bDiscount").value=0;renderCart();saveDB();toast("Bill saved!");printBill(savedBill);}
+function receiptText(x){var lines=["*"+SHOP.shopName+"*",SHOP.address,SHOP.shopNo,"Phone: "+SHOP.phone,"WhatsApp: "+SHOP.whatsapp,"","Receipt: "+x.id,"Date: "+x.date+" "+x.time,"Customer: "+x.customer];if(x.phone)lines.push("Phone: "+x.phone);lines.push("");for(var i=0;i<x.items.length;i++){var it=x.items[i];var line=it.item+" x"+it.qty;if(it.imei)line+=" | IMEI: "+it.imei;line+=" = "+money(it.total);lines.push(line);}lines.push("","Subtotal: "+money(x.subtotal),"Discount: "+money(x.discount),"*Grand Total: "+money(x.total)+"*","Payment: "+(x.payment==="cash"?"Cash":"Credit"),"","Thank you!");return lines.join("\n");}
+function printBill(x){var w=window.open("","_blank","width=480,height=700");if(!w)return toast("Allow pop-ups.","error");var ih='';for(var i=0;i<x.items.length;i++){var it=x.items[i];ih+='<tr><td style="padding:6px 0">'+esc(it.item)+' x'+it.qty;if(it.imei)ih+='<br><small>IMEI: '+esc(it.imei)+'</small>';ih+='</td><td style="text-align:right;padding:6px 0">'+money(it.total)+'</td></tr>';}var logoHtml = SHOP.logo ? '<img src="'+SHOP.logo+'" style="max-height:60px; max-width:100px; margin-bottom:10px;"><br>' : '';w.document.write('<html><head><title>'+esc(SHOP.shopName)+' - '+x.id+'</title></head><body style="font-family:Arial,sans-serif;padding:24px;color:#222;text-align:center;"><div style="text-align:center;">'+logoHtml+'<h2 style="text-align:center;margin:0">'+esc(SHOP.shopName)+'</h2></div><p style="text-align:center;color:#555">'+esc(SHOP.address)+'<br>'+esc(SHOP.shopNo)+'<br>Phone: '+esc(SHOP.phone)+' | WA: '+esc(SHOP.whatsapp)+'</p><hr style="border:none;border-top:1px solid #ccc"><div style="text-align:left"><p>Receipt: <b>'+x.id+'</b><br>Date: '+x.date+' '+x.time+'<br>Customer: <b>'+esc(x.customer)+'</b>'+(x.phone?'<br>Phone: '+esc(x.phone):'')+'</p><table style="width:100%;border-collapse:collapse">'+ih+'</table><hr style="border:none;border-top:1px solid #ccc"><p style="text-align:right">Subtotal: '+money(x.subtotal)+'<br>Discount: '+money(x.discount)+'<br><b style="font-size:18px">Total: '+money(x.total)+'</b><br>Payment: '+x.payment+'</p></div><p style="text-align:center;margin-top:24px;color:#888">Thank you!</p><scr'+'ipt>onload=function(){print();}<\/scr'+'ipt></body></html>');w.document.close();}
+
+function showReturnSuggestions(prefix){var inputId=prefix+"Item",sugId=prefix+"Suggestions",imeiId=prefix+"Imei";var q=v(inputId).toLowerCase();var list=db.inventory.filter(function(x){return(!q||x.name.toLowerCase().indexOf(q)!==-1||(x.imei||"").toLowerCase().indexOf(q)!==-1);});var box=$(sugId);box.innerHTML="";for(var i=0;i<Math.min(list.length,20);i++){(function(x){var div=document.createElement("div");div.innerHTML='<b>'+esc(x.name)+'</b> — Qty '+x.qty+' — '+money(x.retail)+(x.imei?' — IMEI '+esc(x.imei):'');div.addEventListener("mousedown",function(e){e.preventDefault();$(inputId).value=x.name;$(imeiId).value=x.imei||"";box.style.display="none";});box.appendChild(div);})(list[i]);}box.style.display=list.length?"block":"none";}
+function saveCustomerReturn(){var customer=v("crCustomer");if(!customer)return toast("Customer name required.","error");var itemName=v("crItem");if(!itemName)return toast("Item required.","error");var imei=v("crImei"),qty=n("crQty"),refund=n("crRefund"),reason=v("crReason"),notes=v("crNotes"),billNo=v("crBillNo");if(qty<1)return toast("Qty must be 1+.","error");var invItem=null;if(imei)invItem=db.inventory.find(function(x){return x.name.toLowerCase()===itemName.toLowerCase()&&x.imei===imei;});if(!invItem)invItem=db.inventory.find(function(x){return x.name.toLowerCase()===itemName.toLowerCase();});if(!invItem)return toast("Item not found: "+itemName,"error");invItem.qty+=qty;db.returns.push({id:Date.now()+Math.random(),type:"customer",date:today(),time:new Date().toLocaleTimeString(),person:customer,phone:v("crPhone"),itemName:invItem.name,category:invItem.category,imei:invItem.imei||"",qty:qty,refund:refund,reason:reason,notes:notes,billNo:billNo,inventoryId:invItem.id});$("crCustomer").value="";$("crPhone").value="";$("crBillNo").value="";$("crItem").value="";$("crImei").value="";$("crQty").value=1;$("crRefund").value=0;$("crNotes").value="";saveDB();toast("Customer return saved! Stock +"+qty);}
+function saveSupplierReturn(){var supplier=v("srSupplier");if(!supplier)return toast("Supplier name required.","error");var itemName=v("srItem");if(!itemName)return toast("Item required.","error");var imei=v("srImei"),qty=n("srQty"),refund=n("srRefund"),reason=v("srReason"),notes=v("srNotes");if(qty<1)return toast("Qty must be 1+.","error");var invItem=null;if(imei)invItem=db.inventory.find(function(x){return x.name.toLowerCase()===itemName.toLowerCase()&&x.imei===imei;});if(!invItem)invItem=db.inventory.find(function(x){return x.name.toLowerCase()===itemName.toLowerCase();});if(!invItem)return toast("Item not found: "+itemName,"error");if(invItem.qty<qty)return toast("Not enough stock. Available: "+invItem.qty,"error");invItem.qty-=qty;db.returns.push({id:Date.now()+Math.random(),type:"supplier",date:v("srDate")||today(),time:new Date().toLocaleTimeString(),person:supplier,phone:v("srPhone"),itemName:invItem.name,category:invItem.category,imei:invItem.imei||"",qty:qty,refund:refund,reason:reason,notes:notes,billNo:"",inventoryId:invItem.id});$("srSupplier").value="";$("srPhone").value="";$("srItem").value="";$("srImei").value="";$("srQty").value=1;$("srRefund").value=0;$("srNotes").value="";saveDB();toast("Supplier return saved! Stock -"+qty);}
+function filterReturns(type,el){currentReturnFilter=type;document.querySelectorAll('#returnHistory .filter-btn').forEach(function(b){b.classList.remove('active');});el.classList.add('active');renderReturnHistory();}
+function renderReturnHistory(){var list=db.returns.slice().reverse();if(currentReturnFilter!=='all')list=list.filter(function(x){return x.type===currentReturnFilter;});var cR=0,sR=0,tRf=0;for(var i=0;i<db.returns.length;i++){if(db.returns[i].type==='customer')cR++;else sR++;tRf+=db.returns[i].refund||0;}$("rhTotal").textContent=db.returns.length;$("rhCustomer").textContent=cR;$("rhSupplier").textContent=sR;$("rhRefund").textContent=money(tRf);var html='';for(var i=0;i<list.length;i++){var x=list[i];var tb=x.type==='customer'?'<span class="badge badge-return-in">Customer</span>':'<span class="badge badge-return-out">Supplier</span>';html+='<tr><td>'+x.date+'<br><small style="color:var(--md-on-surface-var)">'+(x.time||'')+'</small></td><td>'+tb+'</td><td><b>'+esc(x.person)+'</b></td><td class="item-cell">'+esc(x.itemName)+'</td><td>'+(x.imei?esc(x.imei):'-')+'</td><td><b>'+x.qty+'</b></td><td>'+(x.refund>0?money(x.refund):'-')+'</td><td>'+esc(x.reason)+'</td><td class="actions-cell"><button class="icon-btn ib-view" onclick="viewReturn('+x.id+')"><i class="fas fa-eye"></i></button><button class="icon-btn ib-del" onclick="deleteReturn('+x.id+')"><i class="fas fa-trash-can"></i></button></td></tr>';}$("returnTable").innerHTML=html||'<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--md-on-surface-var)">No return records.</td></tr>';}
+function viewReturn(id){var x=findReturn(id);if(!x)return;var tb=x.type==='customer'?'<span class="badge badge-return-in">Customer Return</span>':'<span class="badge badge-return-out">Supplier Return</span>';openModal('<i class="fas fa-eye"></i> Return Details','<div style="margin-bottom:16px">'+tb+'</div><div class="view-grid"><div class="view-item"><div class="vl">Date</div><div class="vv">'+x.date+' '+(x.time||'')+'</div></div><div class="view-item"><div class="vl">'+(x.type==='customer'?'Customer':'Supplier')+'</div><div class="vv">'+esc(x.person)+'</div></div><div class="view-item"><div class="vl">Phone</div><div class="vv">'+esc(x.phone||'N/A')+'</div></div><div class="view-item"><div class="vl">Item</div><div class="vv">'+esc(x.itemName)+'</div></div><div class="view-item"><div class="vl">Category</div><div class="vv">'+cat(x.category||'new')+'</div></div><div class="view-item"><div class="vl">IMEI</div><div class="vv">'+esc(x.imei||'N/A')+'</div></div><div class="view-item"><div class="vl">Quantity</div><div class="vv" style="font-size:20px">'+x.qty+'</div></div><div class="view-item"><div class="vl">Refund</div><div class="vv" style="color:'+(x.refund>0?'var(--md-error)':'var(--md-on-surface-var)')+'">'+(x.refund>0?money(x.refund):'No Refund')+'</div></div><div class="view-item"><div class="vl">Reason</div><div class="vv">'+esc(x.reason)+'</div></div><div class="view-item"><div class="vl">Bill No.</div><div class="vv">'+esc(x.billNo||'N/A')+'</div></div><div class="view-item" style="grid-column:span 2"><div class="vl">Notes</div><div class="vv">'+esc(x.notes||'No notes')+'</div></div></div>',"<button class='btn btn-text' onclick='closeModal()'>Close</button>");}
+function deleteReturn(id){var x=findReturn(id);if(!x)return;openModal('<i class="fas fa-trash-can" style="color:var(--md-error)"></i> Delete Return','<p>Delete return for <b>'+esc(x.itemName)+'</b>?<br><small style="color:var(--md-error)">Stock will NOT auto-adjust.</small></p>',"<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn btn-error' onclick='confirmDeleteReturn("+id+")'><i class='fas fa-trash-can'></i> Delete</button>");}
+function confirmDeleteReturn(id){db.returns=db.returns.filter(function(x){return String(x.id)!==String(id);});closeModal();saveDB();toast("Return deleted.","info");}
+
+function toggleCostPrice() {
+    showCost = !showCost;
+    var btn = $("toggleCostBtn");
+    var th = $("thCost");
+    if(showCost) {
+        btn.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Cost';
+        if(th) th.style.display = "";
+    } else {
+        btn.innerHTML = '<i class="fas fa-eye"></i> Show Cost';
+        if(th) th.style.display = "none";
+    }
+    renderStock();
+}
+function filterStock(type,el){currentStockFilter=type;document.querySelectorAll('#stock .filter-btn').forEach(function(b){b.classList.remove('active');});el.classList.add('active');renderStock();}
+
+function renderStock(){
+    var q=v("stockSearch").toLowerCase();
+    var list=db.inventory.filter(function(x){
+        var pO=currentStockFilter==='oos'?(x.qty===0):currentStockFilter!=='all'?(x.qty>0):true;
+        var pT=true;
+        if(currentStockFilter==='mobiles')pT=(x.category==='new'||x.category==='used');
+        if(currentStockFilter==='accessory')pT=(x.category==='accessory');
+        return pO&&pT&&(x.name+" "+(x.imei||"")+" "+(x.supplier||"")).toLowerCase().indexOf(q)!==-1;
+    });
+
+    list.sort(function(a,b){ 
+        if(a.qty<=0 && b.qty>0) return 1; 
+        if(a.qty>0 && b.qty<=0) return -1; 
+        return 0; 
+    });
+
+    var html='';
+    for(var i=0;i<list.length;i++){
+        var x=list[i];
+        var sb=x.qty===0?'<span class="badge badge-oos">Out</span>':x.qty<=2?'<span class="badge badge-low">Low</span>':'<span class="badge badge-ok">OK</span>';
+        
+        if(editingRowId===x.id){
+            var costField = showCost ? '<div class="group"><label>Cost</label><input id="ie_cost" type="number" min="0" value="'+x.cost+'"></div>' : '';
+            html+='<tr class="row-editing"><td colspan="8"><div class="inline-edit">';
+            html+='<div class="row"><div class="group"><label>Item Name</label><input id="ie_name" value="'+esc(x.name)+'"></div><div class="group"><label>Category</label><select id="ie_cat" onchange="toggleInlineSubCategory()">'+catOpts(x.category)+'</select></div></div>';
+            html+='<div class="row" id="ie_subcat_row" style="display:'+(x.category==='accessory'?'grid':'none')+'"><div class="group"><label>Accessory Category</label><select id="ie_subCat">'+getSubCatOptions(x.subCat||'')+'</select></div><div class="group"><label>New Category (if Other)</label><input id="ie_otherSubCat" class="sub-cat-input" style="display:none" placeholder="Type new category name"></div></div>';
+            html+='<div class="row"><div class="group"><label>IMEI</label><input id="ie_imei" value="'+esc(x.imei)+'"></div>'+costField+'<div class="group"><label>Sale Price</label><input id="ie_retail" type="number" min="0" value="'+x.retail+'"></div><div class="group"><label>Qty</label><input id="ie_qty" type="number" min="0" value="'+x.qty+'"></div></div>';
+            html+='<div class="inline-actions"><button class="btn btn-filled btn-sm" onclick="saveInlineEdit('+x.id+')"><i class="fas fa-check"></i> Save</button><button class="btn btn-outlined btn-sm" onclick="cancelInlineEdit()"><i class="fas fa-xmark"></i> Cancel</button></div>';
+            html+='</div></td></tr>';
+        } else {
+            html+='<tr><td><span class="badge" style="background:var(--md-surface-ch);color:var(--md-on-surface-var);font-size:11px">'+cat(x.category, x.subCat)+'</span></td>';
+            html+='<td class="item-cell" title="'+esc(x.name)+'">'+esc(x.name)+'</td>';
+            html+='<td style="font-size:12px;color:var(--md-on-surface-var);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(x.imei||'-')+'">'+esc(x.imei||"-")+'</td>';
+            if(showCost){ html+='<td>'+money(x.cost)+'</td>'; }
+            html+='<td><b>'+money(x.retail)+'</b></td>';
+            html+='<td><b style="font-size:16px;color:'+(x.qty===0?'var(--md-error)':'var(--md-on-surface)')+'">'+x.qty+'</b></td>';
+            html+='<td>'+sb+'</td>';
+            html+='<td class="actions-cell"><button class="icon-btn ib-edit" onclick="startInlineEdit('+x.id+')" title="Quick Edit"><i class="fas fa-pen"></i></button><button class="icon-btn ib-view" onclick="viewStock('+x.id+')" title="View All Details"><i class="fas fa-eye"></i></button><button class="icon-btn ib-del" onclick="deleteStock('+x.id+')" title="Delete"><i class="fas fa-trash-can"></i></button></td></tr>';
+        }
+    }
+    $("stockTable").innerHTML=html;
+}
+
+function startInlineEdit(id){
+    editingRowId=id;
+    renderStock();
+    setTimeout(function(){var el=document.getElementById("ie_name");if(el)el.focus();var sel=document.getElementById("ie_subCat");if(sel)sel.onchange=toggleInlineOtherSubCat;toggleInlineSubCategory();},50);
+}
+
+function cancelInlineEdit(){
+    editingRowId=null;
+    renderStock();
+}
+
+function toggleInlineSubCategory(){
+    var c=v("ie_cat");
+    var row=$("ie_subcat_row");
+    if(row) row.style.display=(c==="accessory"?"grid":"none");
+    if(c==="accessory") toggleInlineOtherSubCat();
+}
+function toggleInlineOtherSubCat(){
+    var sel=$("ie_subCat"), input=$("ie_otherSubCat");
+    if(!sel||!input)return;
+    var isOther=sel.value==="Other";
+    input.style.display=isOther?"block":"none";
+    if(!isOther) input.value="";
+}
+function saveInlineEdit(id){
+    var x=findInv(id);if(!x)return;
+    var nm=v("ie_name"),rt=n("ie_retail");
+    if(!nm||rt<=0)return toast("Name & selling price required.","error");
+    var ni=v("ie_imei"),newCat=v("ie_cat");
+    if(ni&&ni!==x.imei&&db.inventory.some(function(z){return z.imei===ni&&String(z.id)!==String(id);}))return toast("IMEI exists elsewhere.","error");
+    var newSubCat="";
+    if(newCat==="accessory") {
+        var sel=v("ie_subCat");
+        if(sel==="Other") {
+            newSubCat=v("ie_otherSubCat");
+            if(!newSubCat)return toast("Please type the new accessory category name.","error");
+            if(db.subCategories.indexOf(newSubCat)===-1) db.subCategories.push(newSubCat);
+        } else {
+            newSubCat=sel;
+            if(!newSubCat)return toast("Please select an accessory category.","error");
+        }
+        ni="";
+    }
+    var costEl = $("ie_cost");
+    x.category=newCat;x.subCat=newSubCat;x.name=nm;x.imei=ni;x.qty=Math.max(0,n("ie_qty"));if(costEl){x.cost=parseFloat(costEl.value)||0;}x.retail=rt;
+    editingRowId=null;
+    saveDB();toast("Stock updated successfully.");
+}
+
+function viewStock(id){var x=findInv(id);if(!x)return;
+    var sellerHtml = '';
+    if(x.category === 'used' && (x.sellerName || x.sellerPhone || x.sellerCnic)) {
+        sellerHtml += '<div class="view-item"><div class="vl">Seller Name</div><div class="vv">'+esc(x.sellerName||"N/A")+'</div></div>';
+        sellerHtml += '<div class="view-item"><div class="vl">Seller Phone</div><div class="vv">'+esc(x.sellerPhone||"N/A")+'</div></div>';
+        sellerHtml += '<div class="view-item" style="grid-column:span 2"><div class="vl">Seller CNIC</div><div class="vv">'+esc(x.sellerCnic||"N/A")+'</div></div>';
+    }
+    openModal('<i class="fas fa-eye"></i> Stock Details','<div class="view-grid"><div class="view-item"><div class="vl">Category</div><div class="vv">'+cat(x.category, x.subCat)+'</div></div><div class="view-item"><div class="vl">Item</div><div class="vv">'+esc(x.name)+'</div></div><div class="view-item"><div class="vl">IMEI 1</div><div class="vv">'+esc(x.imei||"N/A")+'</div></div><div class="view-item"><div class="vl">IMEI 2</div><div class="vv">'+esc(x.imei2||"N/A")+'</div></div>'+(showCost?'<div class="view-item"><div class="vl">Cost</div><div class="vv">'+money(x.cost)+'</div></div>':'')+'<div class="view-item"><div class="vl">Selling Price</div><div class="vv">'+money(x.retail)+'</div></div><div class="view-item"><div class="vl">Quantity</div><div class="vv">'+x.qty+'</div></div><div class="view-item"><div class="vl">Supplier</div><div class="vv">'+esc(x.supplier||"N/A")+'</div></div><div class="view-item"><div class="vl">Supplier Phone</div><div class="vv">'+esc(x.supplierPhone||"N/A")+'</div></div><div class="view-item"><div class="vl">Purchase Date</div><div class="vv">'+(x.purchaseDate||"N/A")+'</div></div><div class="view-item"><div class="vl">Invoice</div><div class="vv">'+esc(x.invoice||"N/A")+'</div></div><div class="view-item"><div class="vl">Payment</div><div class="vv">'+payBadge(x.paymentStatus||"Paid")+'</div></div><div class="view-item" style="grid-column:span 2"><div class="vl">Warranty</div><div class="vv">'+esc(x.warranty||"N/A")+'</div></div>'+sellerHtml+'</div>',"<button class='btn btn-text' onclick='closeModal()'>Close</button>");
+}
+function deleteStock(id){var item=findInv(id);if(!item)return;openModal('<i class="fas fa-trash-can" style="color:var(--md-error)"></i> Delete Stock','<p>Delete <b>'+esc(item.name)+'</b> permanently?</p>',"<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn btn-error' onclick='confirmDeleteStock("+id+")'><i class='fas fa-trash-can'></i> Delete</button>");}
+function confirmDeleteStock(id){db.inventory=db.inventory.filter(function(x){return String(x.id)!==String(id);});closeModal();saveDB();toast("Deleted.","info");}
+
+function toggleQuickCost() {
+    showQuickCost = !showQuickCost;
+    var btn = $("toggleQuickCostBtn");
+    if(showQuickCost) {
+        btn.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Cost';
+    } else {
+        btn.innerHTML = '<i class="fas fa-eye"></i> Show Cost';
+    }
+    renderQuickStock();
+}
+
+function renderQuickStock(){
+    var q=v("quickSearch").toLowerCase();
+    var list=db.inventory.filter(function(x){
+        return(x.name+" "+(x.imei||"")+" "+(x.imei2||"")).toLowerCase().indexOf(q)!==-1;
+    }).sort(function(a,b){ 
+        if(a.qty<=0 && b.qty>0) return 1; 
+        if(a.qty>0 && b.qty<=0) return -1; 
+        return 0; 
+    }).slice(0,25);
+    
+    var html='<div style="overflow-x:auto"><table><thead><tr><th>Category</th><th>Item</th><th>IMEI</th>';
+    if(showQuickCost) html += '<th>Cost</th>';
+    html += '<th>Sale</th><th>Qty</th><th style="text-align:right">Actions</th></tr></thead><tbody>';
+    for(var i=0;i<list.length;i++){
+        var x=list[i];
+        html+='<tr><td>'+cat(x.category, x.subCat)+'</td><td class="item-cell">'+esc(x.name)+'</td><td style="font-size:12px;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.imei||"-")+'</td>';
+        if(showQuickCost) html += '<td>'+money(x.cost)+'</td>';
+        html+='<td><b>'+money(x.retail)+'</b></td><td><b style="color:'+(x.qty===0?'var(--md-error)':'var(--md-on-surface)')+'">'+x.qty+'</b></td><td class="actions-cell"><button class="icon-btn ib-view" onclick="viewStock('+x.id+')"><i class="fas fa-eye"></i></button><button class="icon-btn ib-edit" onclick="startInlineEdit('+x.id+')"><i class="fas fa-pen"></i></button><button class="icon-btn ib-del" onclick="deleteStock('+x.id+')"><i class="fas fa-trash-can"></i></button></td></tr>';
+    }
+    html+='</tbody></table></div>';
+    $("quickStock").innerHTML=html;
+}
+
+function renderSales(){var q=($("salesSearch")?v("salesSearch"):"").toLowerCase();var list=db.sales.slice().reverse().filter(function(x){return(x.customer+" "+x.id+" "+(x.phone||"")).toLowerCase().indexOf(q)!==-1;});var html='';for(var i=0;i<list.length;i++){var x=list[i];var pb=x.payment==='cash'?'badge-cash':'badge-credit';html+='<tr><td>'+x.date+'<br><small style="color:var(--md-on-surface-var)">'+(x.time||"")+'</small></td><td>'+x.id+'</td><td class="item-cell">'+esc(x.customer)+(x.phone?'<br><small style="color:var(--md-on-surface-var)">'+esc(x.phone)+'</small>':'')+'</td><td><b>'+money(x.total)+'</b></td><td><span class="badge '+pb+'">'+x.payment+'</span></td><td class="actions-cell"><button class="icon-btn ib-view" onclick="viewSale(\''+x.id+'\')"><i class="fas fa-eye"></i></button><button class="icon-btn ib-print" onclick="printExisting(\''+x.id+'\')"><i class="fas fa-print"></i></button><button class="icon-btn ib-wa" onclick="sendExisting(\''+x.id+'\')"><i class="fab fa-whatsapp"></i></button><button class="icon-btn ib-del" onclick="deleteSale(\''+x.id+'\')"><i class="fas fa-trash-can"></i></button></td></tr>';}$("salesTable").innerHTML=html;}
+function viewSale(id){var x=findSale(id);if(!x)return;var pb=x.payment==='cash'?'badge-cash':'badge-credit';var ih='';for(var i=0;i<x.items.length;i++){var it=x.items[i];ih+='<tr><td>'+esc(it.item)+'</td><td>'+(it.imei?esc(it.imei):"-")+'</td><td>'+it.qty+'</td><td>'+money(it.price)+'</td><td>'+money(it.total)+'</td></tr>';}openModal('<i class="fas fa-eye"></i> Sale Details','<div class="view-grid"><div class="view-item"><div class="vl">Bill No.</div><div class="vv">'+x.id+'</div></div><div class="view-item"><div class="vl">Date</div><div class="vv">'+x.date+' '+(x.time||"")+'</div></div><div class="view-item"><div class="vl">Customer</div><div class="vv">'+esc(x.customer)+'</div></div><div class="view-item"><div class="vl">Phone</div><div class="vv">'+esc(x.phone||"N/A")+'</div></div><div class="view-item"><div class="vl">Payment</div><div class="vv"><span class="badge '+pb+'">'+x.payment+'</span></div></div><div class="view-item"><div class="vl">Total</div><div class="vv" style="color:var(--md-primary);font-size:20px">'+money(x.total)+'</div></div></div><h4 style="margin:18px 0 10px;font-size:14px;color:var(--md-on-surface-var)">ITEMS</h4><table class="view-items-table"><thead><tr><th>Item</th><th>IMEI</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>'+ih+'</tbody></table><div style="margin-top:14px;text-align:right;line-height:2;font-size:14px;color:var(--md-on-surface-var)">Subtotal: '+money(x.subtotal)+'<br>Discount: '+money(x.discount)+'<br><b style="font-size:18px;color:var(--md-on-surface)">'+money(x.total)+'</b></div>',"<button class='btn btn-text' onclick='closeModal()'>Close</button>");}
+function printExisting(id){var x=findSale(id);if(x)printBill(x);}
+
+function sendExisting(id){
+    var x=findSale(id);
+    if(!x)return;
+    var rawPhone = x.phone ? x.phone.replace(/[^0-9]/g,"") : "";
+    if(!rawPhone) return toast("No phone number saved.", "error");
+    var formattedPhone = rawPhone;
+    if (formattedPhone.startsWith("0")) { formattedPhone = "92" + formattedPhone.substring(1); } 
+    else if (!formattedPhone.startsWith("92")) { formattedPhone = "92" + formattedPhone; }
+    var text = encodeURIComponent(receiptText(x));
+    window.open("https://wa.me/"+formattedPhone+"?text="+text, "_blank");
+}
+function deleteSale(id){var x=findSale(id);if(!x)return;openModal('<i class="fas fa-trash-can" style="color:var(--md-error)"></i> Delete Sale','<p>Delete bill <b>'+esc(x.id)+'</b>?<br><small>Stock will NOT be restored.</small></p>',"<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn btn-error' onclick='confirmDeleteSale(\""+id+"\")'><i class='fas fa-trash-can'></i> Delete</button>");}
+function confirmDeleteSale(id){db.sales=db.sales.filter(function(x){return String(x.id)!==String(id);});closeModal();saveDB();toast("Sale deleted.","info");}
+
+function renderPurchases(){var q=($("supplierSearch")?v("supplierSearch"):"").toLowerCase();var list=db.purchases.slice().reverse().filter(function(x){return((x.supplier||"")+" "+(x.name||"")+" "+(x.invoice||"")+" "+(x.supplierPhone||"")).toLowerCase().indexOf(q)!==-1;});var html='';for(var i=0;i<list.length;i++){var x=list[i];html+='<tr><td class="item-cell">'+esc(x.supplier||"-")+'</td><td>'+esc(x.supplierPhone||"-")+'</td><td>'+esc(x.invoice||"-")+'</td><td>'+(x.purchaseDate||"-")+'</td><td>'+payBadge(x.paymentStatus||"Paid")+'</td><td class="item-cell">'+esc(x.name)+'</td><td>'+x.qty+'</td><td class="actions-cell"><button class="icon-btn ib-del" onclick="deletePurchase('+x.id+')"><i class="fas fa-trash-can"></i></button></td></tr>';}$("purchaseTable").innerHTML=html;}
+function deletePurchase(id){openModal('<i class="fas fa-trash-can" style="color:var(--md-error)"></i> Delete Purchase','<p>Delete this purchase?</p>',"<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn btn-error' onclick='confirmDeletePurchase("+id+")'><i class='fas fa-trash-can'></i> Delete</button>");}
+function confirmDeletePurchase(id){db.purchases=db.purchases.filter(function(x){return String(x.id)!==String(id);});closeModal();saveDB();toast("Purchase deleted.","info");}
+
+function getCustBalance(custId){
+    var bal=0;
+    for(var i=0;i<db.ledger.length;i++){
+        if(db.ledger[i].custId===custId){
+            bal += (db.ledger[i].type==='credit' ? db.ledger[i].amount : -db.ledger[i].amount);
+        }
+    }
+    return bal;
+}
+function renderKhata(){
+    var q=($("khataSearch")?v("khataSearch"):"").toLowerCase();
+    var list=db.customers.filter(function(x){return (x.name+" "+(x.phone||"")).toLowerCase().indexOf(q)!==-1;});
+    var html='';
+    for(var i=0;i<list.length;i++){
+        var c=list[i];
+        var balance=getCustBalance(c.id);
+        var tUdhaar=0, tWasooli=0;
+        for(var j=0;j<db.ledger.length;j++){
+            if(db.ledger[j].custId===c.id){
+                if(db.ledger[j].type==='credit') tUdhaar+=db.ledger[j].amount;
+                else tWasooli+=db.ledger[j].amount;
+            }
+        }
+        html+='<tr>';
+        html+='<td><b>'+esc(c.name)+'</b></td>';
+        html+='<td>'+(c.phone?esc(c.phone):'-')+'</td>';
+        html+='<td style="color:var(--md-error)">'+money(tUdhaar)+'</td>';
+        html+='<td style="color:var(--return-green)">'+money(tWasooli)+'</td>';
+        html+='<td><b style="color:'+(balance>0?'var(--md-error)':'var(--return-green)')+'">'+money(balance)+'</b></td>';
+        html+='<td class="actions-cell">';
+        html+='<button class="icon-btn ib-view" onclick="viewKhata(\''+c.id+'\')" title="View Ledger"><i class="fas fa-book"></i></button>';
+        if(c.phone){
+            var rawPhone = c.phone.replace(/[^0-9]/g,"");
+            var formattedPhone = rawPhone;
+            if (formattedPhone.startsWith("0")) { formattedPhone = "92" + formattedPhone.substring(1); } 
+            else if (!formattedPhone.startsWith("92")) { formattedPhone = "92" + formattedPhone; }
+            var msg = encodeURIComponent("Assalam o Alaikum "+c.name+",\nAap ka current balance hai: "+money(balance)+"\n\n"+SHOP.shopName);
+            html+='<button class="icon-btn ib-wa" onclick="window.open(\'https://wa.me/'+formattedPhone+'?text='+msg+'\', \'_blank\')" title="Send WhatsApp Reminder"><i class="fab fa-whatsapp"></i></button>';
+        }
+        html+='<button class="icon-btn ib-del" onclick="deleteCustomer(\''+c.id+'\')" title="Delete Customer"><i class="fas fa-trash-can"></i></button>';
+        html+='</td></tr>';
+    }
+    $("khataTable").innerHTML=html||'<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--md-on-surface-var)">No customers found.</td></tr>';
+}
+
+function addManualEntry(type){
+    var title = type==='credit' ? 'Add Udhaar (Manual)' : 'Add Wasooli (Payment)';
+    var icon = type==='credit' ? 'fa-plus' : 'fa-hand-holding-dollar';
+    var btnClass = type==='credit' ? 'btn-error' : 'btn-return-in';
+    
+    var custOpts = '<option value="">Select Customer...</option>';
+    for(var i=0;i<db.customers.length;i++){
+        custOpts += '<option value="'+db.customers[i].id+'">'+esc(db.customers[i].name+(db.customers[i].phone?' ('+db.customers[i].phone+')':''))+'</option>';
+    }
+    custOpts += '<option value="new">+ New Customer</option>';
+
+    openModal('<i class="fas '+icon+'"></i> '+title, 
+        '<div class="group"><label>Customer</label><select id="me_cust" onchange="toggleNewCustField(this)">'+custOpts+'</select></div>'+
+        '<div class="group" id="newCustBox" style="display:none;margin-top:12px"><label>New Customer Name</label><input id="me_newcust" placeholder="Enter name"></div>'+
+        '<div class="group" style="margin-top:12px"><label>Amount (Rs.)</label><input id="me_amt" type="number" min="1" placeholder="Enter amount"></div>'+
+        '<div class="group" style="margin-top:12px"><label>Description (Optional)</label><input id="me_desc" placeholder="'+(type==='credit'?'Cash udhaar':'Payment received')+'"></div>',
+        "<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn "+btnClass+"' onclick='saveManualEntry(\""+type+"\")'><i class='fas fa-check'></i> Save</button>");
+}
+
+function toggleNewCustField(sel){
+    $("newCustBox").style.display = sel.value === "new" ? "block" : "none";
+}
+
+function saveManualEntry(type){
+    var custId = v("me_cust");
+    var custName = "";
+    var custPhone = "";
+    
+    if(custId === "new"){
+        custName = v("me_newcust");
+        if(!custName) return toast("Customer name required.", "error");
+        custId = "N"+custName.replace(/\s/g,'') + Date.now().toString().slice(-4);
+        db.customers.push({id:custId, name:custName, phone:""});
+    } else if(custId === ""){
+        return toast("Please select a customer.", "error");
+    } else {
+        var c = db.customers.find(x=>x.id===custId);
+        if(c) custName = c.name;
+    }
+    
+    var amt = n("me_amt");
+    if(amt<=0) return toast("Valid amount required.", "error");
+    
+    var desc = v("me_desc") || (type==='credit' ? 'Manual Udhaar' : 'Payment Received');
+    
+    db.ledger.push({
+        id: Date.now()+Math.random(),
+        custId: custId,
+        date: today(),
+        time: new Date().toLocaleTimeString(),
+        type: type,
+        desc: desc,
+        amount: amt
+    });
+    
+    closeModal();
+    saveDB();
+    toast("Entry saved successfully.");
+}
+
+function viewKhata(custId){
+    var c = db.customers.find(x=>x.id===custId);
+    if(!c) return;
+    
+    var entries = db.ledger.filter(x=>x.custId===custId).sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
+    var balance = 0;
+    var html = '<div class="view-grid"><div class="view-item"><div class="vl">Customer</div><div class="vv">'+esc(c.name)+'</div></div><div class="view-item"><div class="vl">Phone</div><div class="vv">'+esc(c.phone||"N/A")+'</div></div></div>';
+    html += '<h4 style="margin:18px 0 10px;font-size:14px;color:var(--md-on-surface-var)">LEDGER HISTORY</h4>';
+    html += '<div style="overflow-x:auto"><table class="view-items-table"><thead><tr><th>Date</th><th>Description</th><th>Udhaar</th><th>Wasooli</th><th>Balance</th></tr></thead><tbody>';
+    
+    for(var i=0;i<entries.length;i++){
+        var e = entries[i];
+        balance += (e.type==='credit' ? e.amount : -e.amount);
+        html += '<tr>';
+        html += '<td>'+e.date+'<br><small>'+e.time+'</small></td>';
+        html += '<td>'+esc(e.desc)+'</td>';
+        html += '<td style="color:var(--md-error)">'+(e.type==='credit'?money(e.amount):'-')+'</td>';
+        html += '<td style="color:var(--return-green)">'+(e.type==='debit'?money(e.amount):'-')+'</td>';
+        html += '<td><b>'+money(balance)+'</b></td>';
+        html += '</tr>';
+    }
+    if(entries.length===0) html += '<tr><td colspan="5" style="text-align:center;padding:16px">No transactions yet.</td></tr>';
+    html += '</tbody></table></div>';
+    
+    html += '<div style="margin-top:16px;text-align:right;line-height:2;font-size:14px;color:var(--md-on-surface-var)"><b style="font-size:18px;color:'+(balance>0?'var(--md-error)':'var(--return-green)')+'">Final Balance: '+money(balance)+'</b></div>';
+    
+    openModal('<i class="fas fa-book"></i> '+esc(c.name)+' - Khata', html, "<button class='btn btn-text' onclick='closeModal()'>Close</button>");
+}
+
+function deleteCustomer(custId){
+    openModal('<i class="fas fa-trash-can" style="color:var(--md-error)"></i> Delete Customer', 
+    '<p>Delete this customer and all their ledger history?<br><small style="color:var(--md-error)">This cannot be undone.</small></p>', 
+    "<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn btn-error' onclick='confirmDeleteCustomer(\""+custId+"\")'><i class='fas fa-trash-can'></i> Delete</button>");
+}
+function confirmDeleteCustomer(custId){
+    db.customers = db.customers.filter(x=>x.id!==custId);
+    db.ledger = db.ledger.filter(x=>x.custId!==custId);
+    closeModal();saveDB();toast("Customer deleted.","info");
+}
+
+function getSuppBalance(suppId){
+    var bal=0;
+    for(var i=0;i<db.supplierLedger.length;i++){
+        if(db.supplierLedger[i].suppId===suppId){
+            bal += (db.supplierLedger[i].type==='credit' ? db.supplierLedger[i].amount : -db.supplierLedger[i].amount);
+        }
+    }
+    return bal;
+}
+function renderSupplierKhata(){
+    var q=($("suppKhataSearch")?v("suppKhataSearch"):"").toLowerCase();
+    var list=db.suppliers.filter(function(x){return (x.name+" "+(x.phone||"")).toLowerCase().indexOf(q)!==-1;});
+    var html='';
+    for(var i=0;i<list.length;i++){
+        var s=list[i];
+        var balance=getSuppBalance(s.id);
+        var tSaman=0, tAdaigi=0;
+        for(var j=0;j<db.supplierLedger.length;j++){
+            if(db.supplierLedger[j].suppId===s.id){
+                if(db.supplierLedger[j].type==='credit') tSaman+=db.supplierLedger[j].amount;
+                else tAdaigi+=db.supplierLedger[j].amount;
+            }
+        }
+        html+='<tr>';
+        html+='<td><b>'+esc(s.name)+'</b></td>';
+        html+='<td>'+(s.phone?esc(s.phone):'-')+'</td>';
+        html+='<td style="color:var(--md-error)">'+money(tSaman)+'</td>';
+        html+='<td style="color:var(--return-green)">'+money(tAdaigi)+'</td>';
+        html+='<td><b style="color:'+(balance>0?'var(--md-error)':'var(--return-green)')+'">'+money(balance)+'</b></td>';
+        html+='<td class="actions-cell">';
+        html+='<button class="icon-btn ib-view" onclick="viewSupplierKhata(\''+s.id+'\')" title="View Ledger"><i class="fas fa-book"></i></button>';
+        if(s.phone){
+            var rawPhone = s.phone.replace(/[^0-9]/g,"");
+            var formattedPhone = rawPhone;
+            if (formattedPhone.startsWith("0")) { formattedPhone = "92" + formattedPhone.substring(1); } 
+            else if (!formattedPhone.startsWith("92")) { formattedPhone = "92" + formattedPhone; }
+            var msg = encodeURIComponent("Assalam o Alaikum "+s.name+",\nHum aap ko adaigi karnay walay balance (baqaya) hai: "+money(balance)+"\n\n"+SHOP.shopName);
+            html+='<button class="icon-btn ib-wa" onclick="window.open(\'https://wa.me/'+formattedPhone+'?text='+msg+'\', \'_blank\')" title="Send WhatsApp"><i class="fab fa-whatsapp"></i></button>';
+        }
+        html+='<button class="icon-btn ib-del" onclick="deleteSupplier(\''+s.id+'\')" title="Delete Supplier"><i class="fas fa-trash-can"></i></button>';
+        html+='</td></tr>';
+    }
+    $("suppKhataTable").innerHTML=html||'<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--md-on-surface-var)">No suppliers found.</td></tr>';
+}
+
+function addSupplierEntry(type){
+    var title = type==='credit' ? 'Add Saman (Udhaar)' : 'Add Adaigi (Payment)';
+    var icon = type==='credit' ? 'fa-plus' : 'fa-hand-holding-dollar';
+    var btnClass = type==='credit' ? 'btn-error' : 'btn-return-in';
+    
+    var suppOpts = '<option value="">Select Supplier...</option>';
+    for(var i=0;i<db.suppliers.length;i++){
+        suppOpts += '<option value="'+db.suppliers[i].id+'">'+esc(db.suppliers[i].name+(db.suppliers[i].phone?' ('+db.suppliers[i].phone+')':''))+'</option>';
+    }
+    suppOpts += '<option value="new">+ New Supplier</option>';
+
+    openModal('<i class="fas '+icon+'"></i> '+title, 
+        '<div class="group"><label>Supplier</label><select id="me_supp" onchange="toggleNewSuppField(this)">'+suppOpts+'</select></div>'+
+        '<div class="group" id="newSuppBox" style="display:none;margin-top:12px"><label>New Supplier Name</label><input id="me_newsupp" placeholder="Enter name"></div>'+
+        '<div class="group" style="margin-top:12px"><label>Phone (Optional)</label><input id="me_suppphone" placeholder="03XXXXXXXXX"></div>'+
+        '<div class="group" style="margin-top:12px"><label>Amount (Rs.)</label><input id="me_suppamt" type="number" min="1" placeholder="Enter amount"></div>'+
+        '<div class="group" style="margin-top:12px"><label>Description (Optional)</label><input id="me_suppdesc" placeholder="'+(type==='credit'?'Saman kharida':'Payment given')+'"></div>',
+        "<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn "+btnClass+"' onclick='saveSupplierEntry(\""+type+"\")'><i class='fas fa-check'></i> Save</button>");
+}
+
+function toggleNewSuppField(sel){
+    $("newSuppBox").style.display = sel.value === "new" ? "block" : "none";
+}
+
+function saveSupplierEntry(type){
+    var suppId = v("me_supp");
+    var suppName = "";
+    var suppPhone = v("me_suppphone"); 
+    
+    if(suppId === "new"){
+        suppName = v("me_newsupp");
+        if(!suppName) return toast("Supplier name required.", "error");
+        suppId = "S"+suppName.replace(/\s/g,'') + Date.now().toString().slice(-4);
+        db.suppliers.push({id:suppId, name:suppName, phone:suppPhone});
+    } else if(suppId === ""){
+        return toast("Please select a supplier.", "error");
+    } else {
+        var s = db.suppliers.find(x=>x.id===suppId);
+        if(s) {
+            suppName = s.name;
+            if(suppPhone && !s.phone) s.phone = suppPhone;
+        }
+    }
+    
+    var amt = n("me_suppamt");
+    if(amt<=0) return toast("Valid amount required.", "error");
+    
+    var desc = v("me_suppdesc") || (type==='credit' ? 'Saman Udhaar' : 'Payment Given');
+    
+    db.supplierLedger.push({
+        id: Date.now()+Math.random(),
+        suppId: suppId,
+        date: today(),
+        time: new Date().toLocaleTimeString(),
+        type: type,
+        desc: desc,
+        amount: amt
+    });
+    
+    closeModal(); saveDB(); toast("Entry saved successfully.");
+}
+
+function viewSupplierKhata(suppId){
+    var s = db.suppliers.find(x=>x.id===suppId);
+    if(!s) return;
+    
+    var entries = db.supplierLedger.filter(x=>x.suppId===suppId).sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time));
+    var balance = 0;
+    var html = '<div class="view-grid"><div class="view-item"><div class="vl">Supplier</div><div class="vv">'+esc(s.name)+'</div></div><div class="view-item"><div class="vl">Phone</div><div class="vv">'+esc(s.phone||"N/A")+'</div></div></div>';
+    html += '<h4 style="margin:18px 0 10px;font-size:14px;color:var(--md-on-surface-var)">LEDGER HISTORY</h4>';
+    html += '<div style="overflow-x:auto"><table class="view-items-table"><thead><tr><th>Date</th><th>Description</th><th>Saman (Udhaar)</th><th>Adaigi</th><th>Balance</th></tr></thead><tbody>';
+    
+    for(var i=0;i<entries.length;i++){
+        var e = entries[i];
+        balance += (e.type==='credit' ? e.amount : -e.amount);
+        html += '<tr>';
+        html += '<td>'+e.date+'<br><small>'+e.time+'</small></td>';
+        html += '<td>'+esc(e.desc)+'</td>';
+        html += '<td style="color:var(--md-error)">'+(e.type==='credit'?money(e.amount):'-')+'</td>';
+        html += '<td style="color:var(--return-green)">'+(e.type==='debit'?money(e.amount):'-')+'</td>';
+        html += '<td><b>'+money(balance)+'</b></td>';
+        html += '</tr>';
+    }
+    if(entries.length===0) html += '<tr><td colspan="5" style="text-align:center;padding:16px">No transactions yet.</td></tr>';
+    html += '</tbody></table></div>';
+    
+    html += '<div style="margin-top:16px;text-align:right;line-height:2;font-size:14px;color:var(--md-on-surface-var)"><b style="font-size:18px;color:'+(balance>0?'var(--md-error)':'var(--return-green)')+'">Final Balance (Baqaya): '+money(balance)+'</b></div>';
+    
+    openModal('<i class="fas fa-truck"></i> '+esc(s.name)+' - Khata', html, "<button class='btn btn-text' onclick='closeModal()'>Close</button>");
+}
+
+function deleteSupplier(suppId){
+    openModal('<i class="fas fa-trash-can" style="color:var(--md-error)"></i> Delete Supplier', 
+    '<p>Delete this supplier and all their ledger history?<br><small style="color:var(--md-error)">This cannot be undone.</small></p>', 
+    "<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn btn-error' onclick='confirmDeleteSupplier(\""+suppId+"\")'><i class='fas fa-trash-can'></i> Delete</button>");
+}
+function confirmDeleteSupplier(suppId){
+    db.suppliers = db.suppliers.filter(x=>x.id!==suppId);
+    db.supplierLedger = db.supplierLedger.filter(x=>x.suppId!==suppId);
+    closeModal();saveDB();toast("Supplier deleted.","info");
+}
+
+function addExpense(){var desc=v("eDesc"),amt=n("eAmount");if(!desc||amt<=0)return toast("Description and amount required.","error");db.expenses.push({id:Date.now(),date:today(),description:desc,amount:amt});$("eDesc").value="";$("eAmount").value="";saveDB();toast("Expense added.");}
+function renderExpenses(){var html='';var list=db.expenses.slice().reverse();for(var i=0;i<list.length;i++){var x=list[i];html+='<tr><td>'+x.date+'</td><td class="item-cell">'+esc(x.description)+'</td><td><b>'+money(x.amount)+'</b></td><td class="actions-cell"><button class="icon-btn ib-del" onclick="deleteExpense('+x.id+')"><i class="fas fa-trash-can"></i></button></td></tr>';}$("expenseTable").innerHTML=html;}
+function deleteExpense(id){openModal('<i class="fas fa-trash-can" style="color:var(--md-error)"></i> Delete Expense','<p>Delete this expense?</p>',"<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn btn-error' onclick='confirmDeleteExpense("+id+")'><i class='fas fa-trash-can'></i> Delete</button>");}
+function confirmDeleteExpense(id){db.expenses=db.expenses.filter(function(x){return String(x.id)!==String(id);});closeModal();saveDB();toast("Expense deleted.","info");}
+
+function renderReports(){var ts=0,tp=0,te=0;for(var i=0;i<db.sales.length;i++){ts+=db.sales[i].total||0;tp+=db.sales[i].profit||0;}for(var i=0;i<db.expenses.length;i++)te+=db.expenses[i].amount||0;$("rSales").textContent=money(ts);$("rProfit").textContent=money(tp);$("rExpense").textContent=money(te);$("rNet").textContent=money(tp-te);var html='';var list=db.sales.slice().reverse();for(var i=0;i<list.length;i++){var x=list[i];var pb=x.payment==='cash'?'badge-cash':'badge-credit';html+='<tr><td>'+x.date+'</td><td>'+x.id+'</td><td class="item-cell">'+esc(x.customer)+'</td><td>'+money(x.total)+'</td><td>'+money(x.profit||0)+'</td><td><span class="badge '+pb+'">'+x.payment+'</span></td><td class="actions-cell"><button class="icon-btn ib-view" onclick="viewSale(\''+x.id+'\')"><i class="fas fa-eye"></i></button></td></tr>';}$("reportSales").innerHTML=html;}
+
+function updateDashboard(){
+    var td=today(),ts=0,tp=0,tu=0,lo=0,cd=0,sv=0,sd=0;
+    for(var i=0;i<db.sales.length;i++){if(db.sales[i].date===td){ts+=db.sales[i].total||0;tp+=db.sales[i].profit||0;}}
+    for(var i=0;i<db.inventory.length;i++){var x=db.inventory[i];tu+=x.qty||0;if(x.qty>0&&x.qty<=2)lo++;sv+=(x.cost||0)*(x.qty||0);}
+    
+    for(var i=0; i<db.ledger.length; i++) {
+        var e = db.ledger[i];
+        cd += (e.type === 'credit' ? e.amount : -e.amount);
+    }
+    for(var i=0; i<db.supplierLedger.length; i++) {
+        var se = db.supplierLedger[i];
+        sd += (se.type === 'credit' ? se.amount : -se.amount);
+    }
+    
+    $("dSales").textContent=money(ts);$("dProfit").textContent=money(tp);$("dUnits").textContent=tu;$("dLow").textContent=lo;$("dCredit").textContent=money(cd);$("dSuppCredit").textContent=money(sd);$("dStockValue").textContent=money(sv);
+    
+    $("brandTitle").innerHTML = '<i class="fas fa-store" style="margin-right:6px;font-size:20px"></i> ' + esc(db.settings.shopName);
+    $("brandInfo").innerHTML = esc(db.settings.address) + '<br>' + esc(db.settings.shopNo) + '<br>Phone: ' + esc(db.settings.phone) + '<br>WhatsApp: ' + esc(db.settings.whatsapp);
+    document.title = db.settings.shopName + " | Shop Manager";
+    
+    if(db.settings.logo) {
+        $("brandLogo").src = db.settings.logo;
+        $("brandLogo").style.display = "block";
+    } else {
+        $("brandLogo").style.display = "none";
+    }
+}
+function updateStockStats(){var t=0,n=0,u=0,a=0,l=0;for(var i=0;i<db.inventory.length;i++){var x=db.inventory[i];t+=x.qty||0;if(x.category==="new")n+=x.qty||0;else if(x.category==="used")u+=x.qty||0;else if(x.category==="accessory")a+=x.qty||0;if(x.qty>0&&x.qty<=2)l++;}$("sUnits").textContent=t;$("sNew").textContent=n;$("sUsed").textContent=u;$("sAcc").textContent=a;$("sLow").textContent=l;}
+
+function renderSalesChart() {
+    var ctx = document.getElementById('salesChart');
+    if (!ctx) return;
+    var labels = [];
+    var data = [];
+    var todayDate = new Date();
+    for(var i=6; i>=0; i--) {
+        var d = new Date(todayDate);
+        d.setDate(d.getDate() - i);
+        var dateStr = d.toISOString().slice(0,10);
+        labels.push(d.toLocaleDateString('en-PK', { weekday: 'short', day: 'numeric' }));
+        var dayTotal = 0;
+        for(var j=0; j<db.sales.length; j++) {
+            if(db.sales[j].date === dateStr) { dayTotal += db.sales[j].total || 0; }
+        }
+        data.push(dayTotal);
+    }
+    if(salesChartInstance) { salesChartInstance.destroy(); }
+    var primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--md-primary').trim();
+    salesChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: labels, datasets: [{ label: 'Daily Sales (Rs.)', data: data, backgroundColor: primaryColor+'99', borderColor: primaryColor, borderWidth: 2, borderRadius: 6, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { callback: function(value) { return "Rs. " + value.toLocaleString(); } } } }, plugins: { legend: { display: false } } }
+    });
+}
+
+function downloadBackup(){var data=JSON.stringify(db,null,2);var blob=new Blob([data],{type:"application/json"});var url=URL.createObjectURL(blob);var a=document.createElement("a");a.href=url;a.download="ShopManager_Backup_"+today()+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);toast("Backup downloaded.");}
+function restoreBackup(event){var file=event.target.files[0];if(!file)return;var statusEl=$("restoreStatus");statusEl.innerHTML='<div class="note"><i class="fas fa-spinner fa-spin"></i><span>Reading backup...</span></div>';var reader=new FileReader();reader.onload=function(e){try{var raw=JSON.parse(e.target.result);db=migrateBackup(raw);saveDB();statusEl.innerHTML='<div class="note note-green"><i class="fas fa-check-circle"></i><span><b>Restored!</b> '+db.inventory.length+' items, '+db.sales.length+' sales.</span></div>';toast("Backup restored!");setTimeout(function(){statusEl.innerHTML='';},5000);}catch(err){statusEl.innerHTML='<div class="note note-red"><i class="fas fa-exclamation-circle"></i><span><b>Error:</b> '+esc(err.message)+'</span></div>';toast("Error reading backup.","error");}};reader.readAsText(file);event.target.value="";}
+function migrateBackup(raw){var result={inventory:[],sales:[],expenses:[],customers:[],ledger:[],suppliers:[],supplierLedger:[],purchases:[],returns:[],billCount:0,settings:db.settings,auth:db.auth, subCategories: db.subCategories||["Cable","Charger"]};
+    if(raw.inventory && raw.sales){
+        result.inventory=raw.inventory||[];result.sales=raw.sales||[];result.expenses=raw.expenses||[];
+        result.customers=raw.customers||[];result.ledger=raw.ledger||[];result.suppliers=raw.suppliers||[];result.supplierLedger=raw.supplierLedger||[];
+        result.purchases=raw.purchases||[];result.returns=raw.returns||[];result.billCount=raw.billCount||raw.sales.length||0;
+        if(raw.settings) result.settings = raw.settings;
+        if(raw.auth) result.auth = raw.auth; 
+        if(raw.credits && raw.credits.length && result.ledger.length===0){
+            for(var i=0; i<raw.credits.length; i++){
+                var c=raw.credits[i];
+                var cId=c.phone?"P"+c.phone:"N"+c.name.replace(/\s/g,'');
+                if(!result.customers.find(x=>x.id===cId)) result.customers.push({id:cId,name:c.name,phone:c.phone||""});
+                result.ledger.push({id:Date.now()+Math.random()+i,custId:cId,date:today(),time:"",type:"credit",desc:"Previous Balance",amount:c.amount});
+            }
+        }
+    } else if(raw.app==="mobile-shop-register"||(raw.inventory&&!raw.sales&&raw.accessories)){
+        if(Array.isArray(raw.inventory)){for(var i=0;i<raw.inventory.length;i++){var m=raw.inventory[i];var isSold=(m.sDate&&m.sDate.trim()!=="")&&(m.sPrice&&String(m.sPrice).trim()!==""&&String(m.sPrice).trim()!=="0");var cp=parseFloat(m.pPrice)||0,sp=parseFloat(m.sPrice)||0;result.inventory.push({id:Date.now()+Math.random()+i,category:"new",subCat:"",name:m.name||"",imei:m.imei||"",imei2:"",qty:isSold?0:1,cost:cp,retail:sp>0?sp:cp,warranty:"",supplier:"",supplierPhone:"",purchaseDate:m.pDate||"",invoice:"",paymentStatus:"Paid"});if(isSold&&sp>0){result.billCount++;result.sales.push({id:"DM-"+String(result.billCount).padStart(4,'0'),date:m.sDate||today(),time:"",customer:m.custName||"Walk-in Customer",phone:m.custPhone||"",payment:"cash",items:[{category:"new",item:m.name||"",qty:1,price:sp,cost:cp,imei:m.imei||"",total:sp,warranty:""}],subtotal:sp,discount:0,total:sp,profit:sp-cp});}}}
+        if(Array.isArray(raw.accessories)){for(var j=0;j<raw.accessories.length;j++){var a=raw.accessories[j];result.inventory.push({id:Date.now()+Math.random()+1000+j,category:"accessory",subCat:"",name:a.name||"",imei:"",imei2:"",qty:parseInt(a.qty)||0,cost:parseFloat(a.pPrice)||0,retail:parseFloat(a.sPrice)||0,warranty:"",supplier:"",supplierPhone:"",purchaseDate:"",invoice:"",paymentStatus:"Paid"});} }
+        if(Array.isArray(raw.expenses)){for(var k=0;k<raw.expenses.length;k++){var ex=raw.expenses[k];result.expenses.push({id:Date.now()+Math.random()+2000+k,date:ex.date||today(),description:ex.description||ex.desc||"",amount:parseFloat(ex.amount)||0});} }
+    } else { throw new Error("Unrecognized backup format."); }
+    
+    if(!Array.isArray(result.customers)) result.customers=[];
+    if(!Array.isArray(result.ledger)) result.ledger=[];
+    if(!Array.isArray(result.suppliers)) result.suppliers=[];
+    if(!Array.isArray(result.supplierLedger)) result.supplierLedger=[];
+    if(!Array.isArray(result.purchases)) result.purchases=[];
+    if(!Array.isArray(result.returns)) result.returns=[];
+    if(!result.settings) result.settings = db.settings;
+    if(!result.auth) result.auth = db.auth; 
+    if(!Array.isArray(result.subCategories)) result.subCategories = ["Cable", "Charger"];
+    
+    for(var si=0;si<result.inventory.length;si++){var it=result.inventory[si];it.qty=parseInt(it.qty)||0;it.cost=parseFloat(it.cost)||0;it.retail=parseFloat(it.retail)||0;if(!it.category)it.category="new";if(!it.imei)it.imei="";if(!it.imei2)it.imei2="";if(!it.warranty)it.warranty="";if(!it.supplier)it.supplier="";if(!it.supplierPhone)it.supplierPhone="";if(!it.purchaseDate)it.purchaseDate="";if(!it.invoice)it.invoice="";if(!it.paymentStatus)it.paymentStatus="Paid";if(!it.sellerName)it.sellerName="";if(!it.sellerPhone)it.sellerPhone="";if(!it.sellerCnic)it.sellerCnic="";if(!it.subCat)it.subCat="";}
+    for(var ss=0;ss<result.sales.length;ss++){result.sales[ss].total=parseFloat(result.sales[ss].total)||0;result.sales[ss].subtotal=parseFloat(result.sales[ss].subtotal)||0;result.sales[ss].discount=parseFloat(result.sales[ss].discount)||0;result.sales[ss].profit=parseFloat(result.sales[ss].profit)||0;}
+    for(var ee=0;ee<result.expenses.length;ee++)result.expenses[ee].amount=parseFloat(result.expenses[ee].amount)||0;
+    return result;
+}
+function deleteAllData(){openModal('<i class="fas fa-exclamation-triangle" style="color:var(--md-error)"></i> Delete All Data','<p style="color:var(--md-error);line-height:1.6;font-weight:500">WARNING: Permanently delete ALL data?</p><p style="margin-top:12px;color:var(--md-on-surface-var);font-size:13px">Download a backup first. Shop settings and Login details will be kept.</p>',"<button class='btn btn-text' onclick='closeModal()'>Cancel</button><button class='btn btn-error' onclick='confirmDeleteAll()'><i class='fas fa-trash-can'></i> Delete Everything</button>");}
+function confirmDeleteAll(){var s=db.settings;var a=db.auth;var sc=db.subCategories||["Cable","Charger"];db={inventory:[],sales:[],expenses:[],customers:[],ledger:[],suppliers:[],supplierLedger:[],purchases:[],returns:[],billCount:0,settings:s,auth:a,subCategories:sc};closeModal();saveDB();toast("All data deleted.","info");}
+
+function updateAll(){
+    updateDashboard();updateStockStats();renderQuickStock();renderStock();renderSales();renderPurchases();renderKhata();renderSupplierKhata();renderExpenses();renderReports();renderReturnHistory();loadSettingsUI();
+    if(typeof Chart !== 'undefined') renderSalesChart();
+}
+
+applyTheme(db.settings.theme);
+initAuth(); 
+if(isLoggedIn) {
+    addBulkRow();updateAll();
+} else {
+    addBulkRow();updateAll();
+}
+</script>
+</body>
+</html>
